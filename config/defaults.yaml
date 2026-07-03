@@ -1,0 +1,121 @@
+# Jarvis configuration defaults — every supported key, with its default value.
+#
+# Layering (lowest -> highest precedence):
+#   defaults.yaml -> config.yaml (machine-local, gitignored) -> profiles/<name>.yaml
+#   -> environment variables (JARVIS_ prefix, '__' nests keys, e.g. JARVIS_LOGGING__LEVEL=DEBUG)
+#
+# API keys never live in YAML — they belong in .env (see .env.example).
+
+app:
+  name: Jarvis
+  profile: default
+  debug: false
+
+paths:
+  data_dir: data # relative paths resolve against the project root
+  logs_dir: logs
+
+logging:
+  level: INFO # TRACE | DEBUG | INFO | SUCCESS | WARNING | ERROR | CRITICAL
+  console: true
+  file: true
+  rotation: "10 MB"
+  retention: "14 days"
+
+llm:
+  cost_ceiling_per_day_usd: 1.00 # guardrail for paid usage; the default free tiers cost $0
+  roles:
+    chat: # main conversation + tool calling
+      provider: groq
+      model: llama-3.3-70b-versatile
+      fallbacks: [gemini/gemini-2.5-flash]
+    fast: # intent classification, memory extraction, summaries
+      provider: groq
+      model: llama-3.1-8b-instant
+      fallbacks: []
+    vision:
+      provider: gemini
+      model: gemini-2.5-flash
+      fallbacks: []
+  providers:
+    groq:
+      kind: openai_compat
+      base_url: "https://api.groq.com/openai/v1"
+      api_key_env: GROQ_API_KEY
+    gemini:
+      kind: gemini
+      api_key_env: GEMINI_API_KEY
+    ollama: # optional local fallback; requires Ollama installed
+      kind: openai_compat
+      base_url: "http://localhost:11434/v1"
+    lmstudio:
+      kind: openai_compat
+      base_url: "http://localhost:1234/v1"
+    openai:
+      kind: openai_compat
+      base_url: "https://api.openai.com/v1"
+      api_key_env: OPENAI_API_KEY
+    openrouter:
+      kind: openai_compat
+      base_url: "https://openrouter.ai/api/v1"
+      api_key_env: OPENROUTER_API_KEY
+    anthropic:
+      kind: anthropic
+      api_key_env: ANTHROPIC_API_KEY
+
+voice:
+  enabled: true
+  wake:
+    engine: openwakeword # openwakeword | porcupine
+    words: [jarvis, computer, assistant]
+    sensitivity: 0.5
+  stt:
+    engine: cartesia # cartesia (Ink-Whisper streaming) | faster_whisper (offline fallback)
+    model: ink-whisper
+    language: en
+    endpoint_silence_ms: 700
+    api_key_env: CARTESIA_API_KEY
+  tts:
+    engine: cartesia
+    model: sonic-2
+    voice_id: "" # pick a voice at https://play.cartesia.ai and paste its id here
+    speed: 1.0
+    api_key_env: CARTESIA_API_KEY
+
+memory:
+  retrieval_top_k: 6
+  context_token_budget: 1200
+  max_new_memories_per_turn: 5
+  archive_threshold: 2.0
+  weights: # retrieval score components — must sum to 1.0
+    similarity: 0.5
+    importance: 0.3
+    recency: 0.2
+  half_lives: # importance decay per memory type
+    episodic_days: 14
+    semantic_days: 90
+    procedural_days: 180
+
+security:
+  confirm_medium_tier: true # MEDIUM-tier tools ask unless allowlisted; HIGH always asks
+  protected_paths:
+    - 'C:\Windows'
+    - 'C:\Program Files'
+    - 'C:\Program Files (x86)'
+  blocked_commands:
+    - format
+    - vssadmin delete
+    - cipher /w
+  allowed_apps: []
+
+web:
+  search_backend: ddgs # ddgs (keyless) | tavily | searxng
+  max_search_results: 6
+
+ui:
+  enabled: true
+  theme: dark # dark | light
+
+database:
+  sqlite_file: "jarvis-{profile}.db"
+  chroma_dir: chroma # resolves under data_dir

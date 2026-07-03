@@ -1,0 +1,171 @@
+"""Entry point: ``python -m assistant`` / ``jarvis``.
+
+Until the kernel milestone lands, running Jarvis executes the environment
+doctor: it loads and validates the layered configuration, initializes logging
+and crash reporting, and reports actionable readiness checks. ``--doctor``
+stays as a permanent diagnostics command once the full boot path exists.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+from loguru import logger
+
+from assistant import __version__
+from assistant.config.loader import load_settings
+from assistant.config.settings import AppSettings
+from assistant.core.errors import ConfigError
+from assistant.utils.crash import install_crash_handler
+from assistant.utils.logging import setup_logging
+
+
+@dataclass(frozen=True)
+class Check:
+    name: str
+    ok: bool
+    hard: bool  # failed hard checks fail the doctor; soft ones only warn
+    detail: str
+
+
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="jarvis", description="Jarvis — local-first AI assistant for Windows"
+    )
+    parser.add_argument("--profile", help="configuration profile name")
+    parser.add_argument("--config-dir", type=Path, help="alternative config directory")
+    parser.add_argument("--debug", action="store_true", help="verbose logging")
+    parser.add_argument(
+        "--doctor",
+        action="store_true",
+        help="run environment readiness checks and exit (currently also the default action)",
+    )
+    parser.add_argument("--version", action="version", version=f"jarvis {__version__}")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(argv)
+    try:
+        settings = load_settings(config_dir=args.config_dir, profile=args.profile)
+    except ConfigError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.debug:
+        settings.app.debug = True
+
+    try:
+        settings.paths.data_dir.mkdir(parents=True, exist_ok=True)
+        settings.paths.logs_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        print(f"error: cannot create runtime directories: {exc}", file=sys.stderr)
+        return 2
+
+    setup_logging(settings.logging, settings.paths.logs_dir, debug=settings.app.debug)
+    install_crash_handler(settings.paths.logs_dir)
+    logger.info("Jarvis {} — profile {!r}", __version__, settings.app.profile)
+
+    return _doctor(settings)
+
+
+def _writable(path: Path) -> tuple[bool, str]:
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".write-probe"
+        probe.write_text("", encoding="utf-8")
+        probe.unlink()
+    except OSError as exc:
+        return False, f"{path}: {exc}"
+    return True, str(path)
+
+
+def _required_keys(settings: AppSettings) -> dict[str, str]:
+    """Env-var name -> what needs it, for everything the active config uses."""
+    keys: dict[str, str] = {}
+    roles = settings.llm.roles
+    for role_name, role in (
+        ("chat", roles.chat),
+        ("fast", roles.fast),
+        ("vision", roles.vision),
+    ):
+        provider = settings.llm.providers[role.provider]
+        if provider.api_key_env:
+            keys.setdefault(provider.api_key_env, f"llm.{role_name} ({role.provider})")
+    if settings.voice.enabled:
+        keys.setdefault(settings.voice.tts.api_key_env, "voice TTS (cartesia)")
+        if settings.voice.stt.engine == "cartesia":
+            keys.setdefault(settings.voice.stt.api_key_env, "voice STT (cartesia)")
+    return keys
+
+
+def _doctor(settings: AppSettings) -> int:
+    from rich.console import Console
+    from rich.table import Table
+
+    checks: list[Check] = [
+        Check(
+            "Python >= 3.13", sys.version_info >= (3, 13), True, sys.version.split()[0]
+        ),
+        Check("Windows OS", sys.platform == "win32", False, sys.platform),
+    ]
+    for name, path in (
+        ("data dir writable", settings.paths.data_dir),
+        ("logs dir writable", settings.paths.logs_dir),
+    ):
+        ok, detail = _writable(path)
+        checks.append(Check(name, ok, True, detail))
+
+    for env_var, needed_by in sorted(_required_keys(settings).items()):
+        present = bool(os.environ.get(env_var))
+        detail = f"needed by {needed_by}" + ("" if present else " — add it to .env")
+        checks.append(Check(env_var, present, False, detail))
+
+    if settings.voice.enabled:
+        voice_id = settings.voice.tts.voice_id
+        checks.append(
+            Check(
+                "TTS voice configured",
+                bool(voice_id),
+                False,
+                voice_id
+                or "voice.tts.voice_id is empty — pick one at play.cartesia.ai",
+            )
+        )
+
+    table = Table(title=f"Jarvis doctor — profile {settings.app.profile!r}")
+    table.add_column("check")
+    table.add_column("status")
+    table.add_column("detail", overflow="fold")
+    for check in checks:
+        if check.ok:
+            status = "[green]ok[/green]"
+        elif check.hard:
+            status = "[red]FAIL[/red]"
+        else:
+            status = "[yellow]warn[/yellow]"
+        table.add_row(check.name, status, check.detail)
+
+    console = Console()
+    console.print(table)
+
+    hard_failures = [c for c in checks if not c.ok and c.hard]
+    warnings = [c for c in checks if not c.ok and not c.hard]
+    if hard_failures:
+        console.print(f"[red]{len(hard_failures)} blocking issue(s).[/red]")
+        return 1
+    if warnings:
+        console.print(
+            f"[yellow]{len(warnings)} warning(s) — running degraded until resolved.[/yellow]"
+        )
+    else:
+        console.print("[green]All checks passed.[/green]")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

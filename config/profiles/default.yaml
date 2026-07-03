@@ -1,0 +1,10 @@
+# Profile: default
+#
+# Per-profile overrides, layered on top of defaults.yaml and config.yaml.
+# Any key from defaults.yaml can be overridden here. Example:
+#
+# voice:
+#   tts:
+#     speed: 1.1
+# logging:
+#   level: DEBUG

@@ -1,0 +1,44 @@
+# Jarvis
+
+Local-first, voice-driven AI assistant for Windows 11 — wake word → streaming speech
+recognition → LLM with real OS-control tools → natural voice reply, with persistent
+memory and a plugin system. Design contract: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Setup
+
+```powershell
+# 1. Install uv (once):
+winget install astral-sh.uv
+
+# 2. Install Python 3.13 + all dependencies into .venv:
+uv sync
+
+# 3. Configure API keys:
+copy env.example .env    # then fill in CARTESIA_API_KEY + free GROQ/GEMINI keys
+
+# 4. Verify the environment:
+uv run jarvis --doctor
+```
+
+## Development
+
+```powershell
+uv run pytest          # test suite
+uv run ruff check .    # lint
+uv run mypy assistant  # type check
+```
+
+## Milestones
+
+| # | Milestone | State |
+|---|-----------|-------|
+| 1 | Scaffold: layered config, logging, crash reporting, domain models | done |
+| 2 | Kernel: event bus, DI container, lifecycle | — |
+| 3 | LLM provider layer (Groq/Gemini/Ollama + 4 more via adapters) | — |
+| 4 | Brain v1 — working text-chat assistant | — |
+| 5 | Database + memory system | — |
+| 6 | Security: permissions, vault, audit | — |
+| 7 | Tool framework + Windows automation | — |
+| 8 | Voice: wake word, Cartesia Ink STT, Cartesia Sonic TTS | — |
+| 9 | Plugin framework + bundled plugins | — |
+| 10–14 | Web, vision, agents, GUI, packaging | — |
