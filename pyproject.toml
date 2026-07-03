@@ -43,6 +43,11 @@ ignore = [
     "RUF012", # pydantic class-level defaults (model_config) false-positive
 ]
 
+[tool.ruff.lint.per-file-ignores]
+# timeout is part of the bus.request() RPC contract; callers shouldn't have to
+# wrap every request in asyncio.timeout themselves
+"assistant/core/events/bus.py" = ["ASYNC109"]
+
 [tool.ruff.lint.isort]
 known-first-party = ["assistant"]
 

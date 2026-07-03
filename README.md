@@ -33,7 +33,7 @@ uv run mypy assistant  # type check
 | # | Milestone | State |
 |---|-----------|-------|
 | 1 | Scaffold: layered config, logging, crash reporting, domain models | done |
-| 2 | Kernel: event bus, DI container, lifecycle | — |
+| 2 | Kernel: event bus, DI container, lifecycle | done |
 | 3 | LLM provider layer (Groq/Gemini/Ollama + 4 more via adapters) | — |
 | 4 | Brain v1 — working text-chat assistant | — |
 | 5 | Database + memory system | — |

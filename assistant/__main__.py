@@ -1,14 +1,14 @@
 """Entry point: ``python -m assistant`` / ``jarvis``.
 
-Until the kernel milestone lands, running Jarvis executes the environment
-doctor: it loads and validates the layered configuration, initializes logging
-and crash reporting, and reports actionable readiness checks. ``--doctor``
-stays as a permanent diagnostics command once the full boot path exists.
+Default action boots the kernel, which starts all registered components and
+idles until Ctrl+C. Interactive components (brain, voice, UI) attach in later
+milestones; ``--doctor`` runs environment readiness checks and exits.
 """
 
 from __future__ import annotations
 
 import argparse
+import asyncio
 import os
 import sys
 from dataclasses import dataclass
@@ -19,7 +19,8 @@ from loguru import logger
 from assistant import __version__
 from assistant.config.loader import load_settings
 from assistant.config.settings import AppSettings
-from assistant.core.errors import ConfigError
+from assistant.core.errors import ConfigError, KernelError
+from assistant.core.kernel import Kernel
 from assistant.utils.crash import install_crash_handler
 from assistant.utils.logging import setup_logging
 
@@ -42,7 +43,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--doctor",
         action="store_true",
-        help="run environment readiness checks and exit (currently also the default action)",
+        help="run environment readiness checks and exit",
     )
     parser.add_argument("--version", action="version", version=f"jarvis {__version__}")
     return parser.parse_args(argv)
@@ -70,7 +71,25 @@ def main(argv: list[str] | None = None) -> int:
     install_crash_handler(settings.paths.logs_dir)
     logger.info("Jarvis {} — profile {!r}", __version__, settings.app.profile)
 
-    return _doctor(settings)
+    if args.doctor:
+        return _doctor(settings)
+    return _run_kernel(settings)
+
+
+def _run_kernel(settings: AppSettings) -> int:
+    kernel = Kernel(settings, hard_exit_after_s=15.0)
+    logger.info(
+        "Starting Jarvis core — no interactive components yet "
+        "(the brain arrives in a later milestone). Press Ctrl+C to stop."
+    )
+    try:
+        asyncio.run(kernel.run())
+    except KeyboardInterrupt:
+        logger.info("Interrupted — goodbye.")
+    except KernelError as exc:
+        logger.error("Kernel failed: {}", exc)
+        return 1
+    return 0
 
 
 def _writable(path: Path) -> tuple[bool, str]:
