@@ -27,3 +27,23 @@ class ContainerError(JarvisError):
 
 class KernelError(JarvisError):
     """Component lifecycle failure during startup or shutdown."""
+
+
+class LLMError(JarvisError):
+    """LLM layer failure."""
+
+
+class ProviderError(LLMError):
+    """A provider call failed (network, API error, malformed reply); retryable via fallbacks."""
+
+
+class ProviderNotConfiguredError(LLMError):
+    """Provider needs an API key that is not present in the environment."""
+
+
+class AllProvidersFailedError(LLMError):
+    """Every candidate in a role's fallback chain failed."""
+
+
+class StructuredOutputError(LLMError):
+    """Model output failed schema validation after retries."""

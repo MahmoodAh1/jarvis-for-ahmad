@@ -24,6 +24,7 @@ logging:
 
 llm:
   cost_ceiling_per_day_usd: 1.00 # guardrail for paid usage; the default free tiers cost $0
+  request_timeout_s: 60 # per-call timeout for provider requests
   roles:
     chat: # main conversation + tool calling
       provider: groq

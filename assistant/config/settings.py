@@ -81,6 +81,7 @@ class LLMSettings(_Section):
     roles: RolesSettings
     providers: dict[str, ProviderSettings]
     cost_ceiling_per_day_usd: float = Field(default=1.0, ge=0)
+    request_timeout_s: float = Field(default=60.0, gt=0)
 
     @model_validator(mode="after")
     def _roles_reference_known_providers(self) -> Self:
