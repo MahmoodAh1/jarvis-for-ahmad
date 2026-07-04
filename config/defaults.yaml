@@ -109,6 +109,7 @@ memory:
 
 security:
   confirm_medium_tier: true # MEDIUM-tier tools ask unless allowlisted; HIGH always asks
+  confirmation_timeout_s: 60 # unanswered confirmations resolve to DENY
   protected_paths:
     - 'C:\Windows'
     - 'C:\Program Files'

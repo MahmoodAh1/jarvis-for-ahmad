@@ -67,6 +67,21 @@ class MemoryRow(Base):
     __table_args__ = (Index("ix_memories_status_type", "status", "type"),)
 
 
+class AuditRow(Base):
+    __tablename__ = "audit_log"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ts: Mapped[datetime] = mapped_column(DateTime)
+    category: Mapped[str] = mapped_column(String(32))
+    action: Mapped[str] = mapped_column(String(128))
+    decision: Mapped[str] = mapped_column(String(16))
+    params: Mapped[str | None] = mapped_column(Text, nullable=True)  # scrubbed JSON
+    detail: Mapped[str] = mapped_column(Text, default="")
+    correlation_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+
+    __table_args__ = (Index("ix_audit_ts", "ts"),)
+
+
 class ProfilePrefRow(Base):
     __tablename__ = "profile_prefs"
 

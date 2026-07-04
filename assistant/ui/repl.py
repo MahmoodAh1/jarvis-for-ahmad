@@ -25,6 +25,7 @@ from assistant.utils.aio import spawn
 
 if TYPE_CHECKING:
     from assistant.memory.manager import MemoryManager
+    from assistant.security.confirmations import ConfirmationService
 
 _HELP = """commands:
   /help             show this help
@@ -66,17 +67,23 @@ class TerminalChat:
         tools: ToolRegistry,
         *,
         memory: MemoryManager | None = None,
+        confirmations: ConfirmationService | None = None,
         on_exit: Callable[[str], None],
     ) -> None:
         self._orchestrator = orchestrator
         self._usage = usage
         self._tools = tools
         self._memory = memory
+        self._confirmations = confirmations
         self._on_exit = on_exit
         self._task: asyncio.Task[None] | None = None
+        self._reader: _StdinReader | None = None
         self._console = Console()
 
     async def start(self) -> None:
+        self._reader = _StdinReader()
+        if self._confirmations is not None:
+            self._confirmations.register_prompt(self._confirm)
         self._task = spawn(self._loop(), name="terminal-chat")
 
     async def stop(self) -> None:
@@ -88,7 +95,8 @@ class TerminalChat:
         console.print(
             "\n[bold]Jarvis[/bold] is ready — type a message, [dim]/help[/dim] for commands.\n"
         )
-        reader = _StdinReader()
+        reader = self._reader
+        assert reader is not None  # created in start()
         while True:
             console.print("[bold green]you[/bold green] > ", end="")
             line = await reader.readline()
@@ -142,6 +150,20 @@ class TerminalChat:
                 f"{record.content}",
                 highlight=False,
             )
+
+    async def _confirm(self, description: str) -> bool:
+        """Confirmation prompt surface — called mid-turn by the security gate.
+
+        The main loop is awaiting the turn while this runs, so reading from
+        the shared stdin queue here is race-free.
+        """
+        assert self._reader is not None
+        self._console.print(
+            f"\n[bold yellow]confirm[/bold yellow] {description} [dim](y/N)[/dim] ",
+            end="",
+        )
+        line = await self._reader.readline()
+        return (line or "").strip().lower() in {"y", "yes"}
 
     async def _respond(self, text: str) -> None:
         console = self._console

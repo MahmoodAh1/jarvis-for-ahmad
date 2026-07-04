@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,7 +20,7 @@ from assistant.brain.orchestrator import Orchestrator
 from assistant.config.loader import load_settings
 from assistant.config.settings import AppSettings
 from assistant.core.components import CallbackComponent
-from assistant.core.errors import ConfigError, KernelError
+from assistant.core.errors import ConfigError, JarvisError, KernelError
 from assistant.core.kernel import Kernel
 from assistant.database.engine import Database
 from assistant.llm.registry import ProviderRegistry
@@ -32,6 +31,10 @@ from assistant.memory.embeddings import FastEmbedEmbedder
 from assistant.memory.extractor import MemoryExtractor
 from assistant.memory.manager import MemoryManager
 from assistant.memory.stores.vector import VectorStore
+from assistant.security.audit import AuditLog
+from assistant.security.confirmations import ConfirmationService
+from assistant.security.service import SecurityService
+from assistant.security.vault import SecretVault
 from assistant.tools import ToolRegistry, register_builtin_tools
 from assistant.ui.repl import TerminalChat
 from assistant.utils.crash import install_crash_handler
@@ -58,12 +61,44 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         action="store_true",
         help="run environment readiness checks and exit",
     )
+    parser.add_argument(
+        "--set-secret",
+        metavar="NAME",
+        help="store a secret (e.g. GROQ_API_KEY) in the system credential vault and exit",
+    )
     parser.add_argument("--version", action="version", version=f"jarvis {__version__}")
     return parser.parse_args(argv)
 
 
+def _set_secret(name: str) -> int:
+    import getpass
+
+    try:
+        if sys.stdin.isatty():
+            value = getpass.getpass(f"Value for {name}: ")
+        else:
+            # Piped/scripted input: Windows getpass reads the console device
+            # and would hang forever on a pipe.
+            value = sys.stdin.readline().strip()
+    except (EOFError, KeyboardInterrupt):
+        print("aborted", file=sys.stderr)
+        return 2
+    if not value:
+        print("error: empty value — nothing stored", file=sys.stderr)
+        return 2
+    try:
+        SecretVault().set(name, value)
+    except JarvisError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"Stored {name} in the system credential vault.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
+    if args.set_secret:
+        return _set_secret(args.set_secret)
     try:
         settings = load_settings(config_dir=args.config_dir, profile=args.profile)
     except ConfigError as exc:
@@ -101,17 +136,25 @@ def _run_kernel(settings: AppSettings) -> int:
     """Composition root: build the assistant and run it until shutdown."""
     kernel = Kernel(settings, hard_exit_after_s=15.0)
 
-    provider_registry = ProviderRegistry(settings.llm)
+    vault = SecretVault()
+    provider_registry = ProviderRegistry(settings.llm, secrets=vault)
     usage = UsageTracker(settings.paths.data_dir)
     router = ModelRouter(settings.llm, provider_registry, usage)
     tools = ToolRegistry()
     register_builtin_tools(tools, usage)
 
+    db = Database(settings.sqlite_path())
+    audit = AuditLog(db)
+    confirmations = ConfirmationService(
+        kernel.bus, timeout_s=settings.security.confirmation_timeout_s
+    )
+    security = SecurityService(settings.security, confirmations, audit)
+
     memory: MemoryManager | None = None
     if settings.memory.enabled:
         memory = MemoryManager(
             settings,
-            Database(settings.sqlite_path()),
+            db,
             VectorStore(settings.chroma_path()),
             FastEmbedEmbedder(
                 settings.memory.embedding_model,
@@ -122,18 +165,29 @@ def _run_kernel(settings: AppSettings) -> int:
             ),
             Consolidator(router),
         )
-    orchestrator = Orchestrator(settings, router, tools, kernel.bus, memory=memory)
+    orchestrator = Orchestrator(
+        settings, router, tools, kernel.bus, memory=memory, security=security
+    )
 
     # Registered first so it stops last: providers must outlive their users
-    # (shutdown-time memory extraction still needs the fast model).
+    # (shutdown-time memory extraction still needs the fast model), and the
+    # database must outlive everything that audits or persists.
     kernel.add_component(
         CallbackComponent("llm-providers", on_stop=provider_registry.close_all)
+    )
+    kernel.add_component(
+        CallbackComponent("database", on_start=db.init, on_stop=db.dispose)
     )
     if memory is not None:
         kernel.add_component(memory)
     kernel.add_component(
         TerminalChat(
-            orchestrator, usage, tools, memory=memory, on_exit=kernel.request_shutdown
+            orchestrator,
+            usage,
+            tools,
+            memory=memory,
+            confirmations=confirmations,
+            on_exit=kernel.request_shutdown,
         )
     )
 
@@ -194,10 +248,15 @@ def _doctor(settings: AppSettings) -> int:
         ok, detail = _writable(path)
         checks.append(Check(name, ok, True, detail))
 
+    vault = SecretVault()
     for env_var, needed_by in sorted(_required_keys(settings).items()):
-        present = bool(os.environ.get(env_var))
-        detail = f"needed by {needed_by}" + ("" if present else " — add it to .env")
-        checks.append(Check(env_var, present, False, detail))
+        source = vault.source(env_var)
+        detail = f"needed by {needed_by}"
+        if source:
+            detail += f" — found in {source}"
+        else:
+            detail += " — store with 'jarvis --set-secret' or add to .env"
+        checks.append(Check(env_var, source is not None, False, detail))
 
     if settings.voice.enabled:
         voice_id = settings.voice.tts.voice_id

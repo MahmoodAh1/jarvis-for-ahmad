@@ -40,6 +40,8 @@ class Database:
         self._sessions: async_sessionmaker[AsyncSession] | None = None
 
     async def init(self) -> None:
+        if self._engine is not None:  # shared by several components; init once
+            return
         self._path.parent.mkdir(parents=True, exist_ok=True)
         try:
             await asyncio.to_thread(_run_migrations, self._path)

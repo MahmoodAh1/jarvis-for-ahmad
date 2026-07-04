@@ -7,8 +7,6 @@ fallback trigger rather than a boot failure.
 
 from __future__ import annotations
 
-import os
-
 from loguru import logger
 
 from assistant.config.settings import LLMSettings, ProviderSettings
@@ -17,11 +15,15 @@ from assistant.llm.adapters.anthropic_adapter import AnthropicProvider
 from assistant.llm.adapters.gemini_adapter import GeminiProvider
 from assistant.llm.adapters.openai_compat import OpenAICompatProvider
 from assistant.llm.base import LLMProvider
+from assistant.security.vault import SecretVault
 
 
 class ProviderRegistry:
-    def __init__(self, settings: LLMSettings) -> None:
+    def __init__(
+        self, settings: LLMSettings, secrets: SecretVault | None = None
+    ) -> None:
         self._settings = settings
+        self._secrets = secrets or SecretVault()
         self._providers: dict[str, LLMProvider] = {}
 
     def get(self, name: str) -> LLMProvider:
@@ -44,10 +46,11 @@ class ProviderRegistry:
     def _build(self, name: str, config: ProviderSettings) -> LLMProvider:
         api_key: str | None = None
         if config.api_key_env:
-            api_key = os.environ.get(config.api_key_env) or None
+            api_key = self._secrets.get(config.api_key_env)
             if api_key is None:
                 raise ProviderNotConfiguredError(
-                    f"provider {name!r} needs {config.api_key_env} — add it to .env"
+                    f"provider {name!r} needs {config.api_key_env} — "
+                    "store it with 'jarvis --set-secret' or add it to .env"
                 )
         timeout_s = self._settings.request_timeout_s
         if config.kind == "openai_compat":

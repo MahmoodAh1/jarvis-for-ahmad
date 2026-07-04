@@ -34,6 +34,7 @@ from assistant.tools.registry import ToolRegistry
 
 if TYPE_CHECKING:
     from assistant.memory.manager import MemoryManager
+    from assistant.security.service import SecurityService
 
 
 class Orchestrator:
@@ -44,6 +45,7 @@ class Orchestrator:
         tools: ToolRegistry,
         bus: EventBus,
         memory: MemoryManager | None = None,
+        security: SecurityService | None = None,
     ) -> None:
         self._settings = settings
         self._router = router
@@ -52,7 +54,7 @@ class Orchestrator:
         self._memory = memory
         self._context = ContextBuilder(settings)
         self._executor = ToolExecutor(
-            tools, bus, timeout_s=settings.brain.tool_timeout_s
+            tools, bus, timeout_s=settings.brain.tool_timeout_s, security=security
         )
         self.conversation = Conversation()
 

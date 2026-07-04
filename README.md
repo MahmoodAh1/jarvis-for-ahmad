@@ -37,7 +37,7 @@ uv run mypy assistant  # type check
 | 3 | LLM provider layer (Groq/Gemini/Ollama + 4 more via adapters) | done |
 | 4 | Brain v1 — working text-chat assistant | done |
 | 5 | Database + memory system | done |
-| 6 | Security: permissions, vault, audit | — |
+| 6 | Security: permissions, vault, audit | done |
 | 7 | Tool framework + Windows automation | — |
 | 8 | Voice: wake word, Cartesia Ink STT, Cartesia Sonic TTS | — |
 | 9 | Plugin framework + bundled plugins | — |

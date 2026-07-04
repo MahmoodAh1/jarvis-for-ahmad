@@ -173,6 +173,7 @@ class MemorySettings(_Section):
 
 class SecuritySettings(_Section):
     confirm_medium_tier: bool = True
+    confirmation_timeout_s: float = Field(default=60.0, gt=0)
     protected_paths: list[Path] = Field(
         default_factory=lambda: [
             Path("C:/Windows"),
