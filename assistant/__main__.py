@@ -41,6 +41,7 @@ from assistant.tools import ToolRegistry, register_builtin_tools
 from assistant.ui.repl import TerminalChat
 from assistant.utils.crash import install_crash_handler
 from assistant.utils.logging import setup_logging
+from assistant.voice import build_voice_pipeline
 
 
 @dataclass(frozen=True)
@@ -195,6 +196,11 @@ def _run_kernel(settings: AppSettings) -> int:
     )
     if memory is not None:
         kernel.add_component(memory)
+
+    voice = build_voice_pipeline(settings, kernel.bus, orchestrator, vault)
+    if voice is not None:
+        kernel.add_component(voice)
+
     kernel.add_component(
         TerminalChat(
             orchestrator,

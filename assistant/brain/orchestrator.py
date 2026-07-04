@@ -9,6 +9,7 @@ bus, so the terminal today and voice/GUI later consume the same stream.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING
 from uuid import uuid4
@@ -57,6 +58,9 @@ class Orchestrator:
             tools, bus, timeout_s=settings.brain.tool_timeout_s, security=security
         )
         self.conversation = Conversation()
+        # Terminal and voice can both drive the brain; serialize turns so they
+        # never interleave writes to the shared conversation.
+        self._turn_lock = asyncio.Lock()
 
     async def run_turn(self, user_text: str) -> str:
         """Convenience wrapper: run a full turn and return the complete reply."""
@@ -64,6 +68,11 @@ class Orchestrator:
         return "".join(parts)
 
     async def stream_turn(self, user_text: str) -> AsyncIterator[str]:
+        async with self._turn_lock:
+            async for delta in self._run_locked_turn(user_text):
+                yield delta
+
+    async def _run_locked_turn(self, user_text: str) -> AsyncIterator[str]:
         turn_id = uuid4()
         await self._bus.publish(
             TurnStartedEvent(source="brain", correlation_id=turn_id, text=user_text)

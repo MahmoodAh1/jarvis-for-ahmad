@@ -32,6 +32,11 @@ dependencies = [
     "send2trash>=1.8",
     "pycaw>=20240210; sys_platform == 'win32'",
     "screen-brightness-control>=0.24",
+    "sounddevice>=0.5",
+    "numpy>=1.26",
+    "openwakeword>=0.6",
+    "silero-vad>=5.1",
+    "cartesia>=1.4",
 ]
 
 [project.scripts]
@@ -48,6 +53,12 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["assistant"]
+
+[tool.uv]
+# Jarvis is a Windows application; resolving only for win32 keeps the lockfile
+# free of Linux-only transitive deps (e.g. openWakeWord's tflite-runtime,
+# which has no wheels for newer CPython).
+environments = ["sys_platform == 'win32'"]
 
 [tool.ruff]
 line-length = 100
