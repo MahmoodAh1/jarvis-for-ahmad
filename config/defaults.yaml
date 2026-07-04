@@ -120,6 +120,13 @@ security:
     - cipher /w
   allowed_apps: []
 
+automation:
+  enabled: true
+  shell_enabled: true # PowerShell/CMD execution (HIGH tier — always confirmed)
+  shell_timeout_s: 30
+  max_output_chars: 4000 # shell/process output is truncated to this before returning
+  power_action_delay_s: 30 # seconds before a shutdown/restart fires (cancelable)
+
 web:
   search_backend: ddgs # ddgs (keyless) | tavily | searxng
   max_search_results: 6

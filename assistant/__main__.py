@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +17,7 @@ from pathlib import Path
 from loguru import logger
 
 from assistant import __version__
+from assistant.automation import register_automation_tools
 from assistant.brain.orchestrator import Orchestrator
 from assistant.config.loader import load_settings
 from assistant.config.settings import AppSettings
@@ -95,7 +97,19 @@ def _set_secret(name: str) -> int:
     return 0
 
 
+def _force_utf8_console() -> None:
+    # The legacy Windows console is cp1252; tool output and streamed model
+    # text routinely contain characters it can't encode. Fail-open: if the
+    # stream can't be reconfigured, leave it as-is.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            with contextlib.suppress(ValueError, OSError):
+                reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    _force_utf8_console()
     args = _parse_args(argv)
     if args.set_secret:
         return _set_secret(args.set_secret)
@@ -149,6 +163,7 @@ def _run_kernel(settings: AppSettings) -> int:
         kernel.bus, timeout_s=settings.security.confirmation_timeout_s
     )
     security = SecurityService(settings.security, confirmations, audit)
+    register_automation_tools(tools, security.policy, settings.automation)
 
     memory: MemoryManager | None = None
     if settings.memory.enabled:

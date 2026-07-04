@@ -185,6 +185,14 @@ class SecuritySettings(_Section):
     allowed_apps: list[str] = Field(default_factory=list)
 
 
+class AutomationSettings(_Section):
+    enabled: bool = True
+    shell_enabled: bool = True  # PowerShell/CMD execution (HIGH tier, still confirmed)
+    shell_timeout_s: float = Field(default=30.0, gt=0)
+    max_output_chars: int = Field(default=4000, ge=200)
+    power_action_delay_s: int = Field(default=30, ge=0)  # grace before shutdown/restart
+
+
 class WebSettings(_Section):
     search_backend: Literal["ddgs", "tavily", "searxng"] = "ddgs"
     max_search_results: int = Field(default=6, ge=1, le=20)
@@ -218,6 +226,7 @@ class AppSettings(BaseSettings):
     voice: VoiceSettings = Field(default_factory=VoiceSettings)
     memory: MemorySettings = Field(default_factory=MemorySettings)
     security: SecuritySettings = Field(default_factory=SecuritySettings)
+    automation: AutomationSettings = Field(default_factory=AutomationSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     ui: UISettings = Field(default_factory=UISettings)
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)

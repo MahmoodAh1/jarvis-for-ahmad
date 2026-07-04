@@ -38,7 +38,7 @@ uv run mypy assistant  # type check
 | 4 | Brain v1 — working text-chat assistant | done |
 | 5 | Database + memory system | done |
 | 6 | Security: permissions, vault, audit | done |
-| 7 | Tool framework + Windows automation | — |
+| 7 | Tool framework + Windows automation | done |
 | 8 | Voice: wake word, Cartesia Ink STT, Cartesia Sonic TTS | — |
 | 9 | Plugin framework + bundled plugins | — |
 | 10–14 | Web, vision, agents, GUI, packaging | — |
