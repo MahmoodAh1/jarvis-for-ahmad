@@ -67,13 +67,22 @@ class InterceptHandler(logging.Handler):
 
 
 def setup_logging(
-    settings: LoggingSettings, logs_dir: Path, *, debug: bool = False
+    settings: LoggingSettings,
+    logs_dir: Path,
+    *,
+    debug: bool = False,
+    console_level: str | None = None,
 ) -> None:
-    """Configure all sinks. Idempotent: removes existing sinks first."""
+    """Configure all sinks. Idempotent: removes existing sinks first.
+
+    ``console_level`` overrides the configured level for the console sink only
+    (the file sink always captures DEBUG) — used to keep the terminal quiet
+    while it doubles as the chat surface.
+    """
     logger.remove()
     logger.configure(patcher=_scrub_record)
 
-    level = "DEBUG" if debug else settings.level
+    level = "DEBUG" if debug else (console_level or settings.level)
     if settings.console:
         logger.add(
             sys.stderr,

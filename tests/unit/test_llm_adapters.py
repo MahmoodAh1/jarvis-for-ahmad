@@ -28,6 +28,28 @@ def _conversation_with_tools() -> list[ChatMessage]:
     ]
 
 
+def test_tool_arguments_null_and_empty_treated_as_no_args() -> None:
+    # Seen live on Groq: models emit JSON null / empty string for no-arg tools.
+    from assistant.llm.adapters.openai_compat import _parse_tool_arguments
+
+    assert _parse_tool_arguments("null") == {}
+    assert _parse_tool_arguments("") == {}
+    assert _parse_tool_arguments(None) == {}
+    assert _parse_tool_arguments('{"a": 1}') == {"a": 1}
+
+
+def test_tool_arguments_invalid_raise_provider_error() -> None:
+    import pytest
+
+    from assistant.core.errors import ProviderError
+    from assistant.llm.adapters.openai_compat import _parse_tool_arguments
+
+    with pytest.raises(ProviderError, match="malformed"):
+        _parse_tool_arguments("{not json")
+    with pytest.raises(ProviderError, match="JSON object"):
+        _parse_tool_arguments("[1, 2]")
+
+
 def test_wire_tool_name_round_trip() -> None:
     assert wire_tool_name("files.move") == "files__move"
     assert unwire_tool_name("files__move") == "files.move"

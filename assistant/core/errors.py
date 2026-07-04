@@ -47,3 +47,7 @@ class AllProvidersFailedError(LLMError):
 
 class StructuredOutputError(LLMError):
     """Model output failed schema validation after retries."""
+
+
+class ToolError(JarvisError):
+    """Tool registration or definition problem (execution failures are ToolResults)."""

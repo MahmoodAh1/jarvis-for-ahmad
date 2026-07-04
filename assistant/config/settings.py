@@ -101,6 +101,12 @@ class LLMSettings(_Section):
         return self
 
 
+class BrainSettings(_Section):
+    max_tool_iterations: int = Field(default=8, ge=1, le=32)
+    tool_timeout_s: float = Field(default=30.0, gt=0)
+    max_history_messages: int = Field(default=40, ge=2)
+
+
 class WakeSettings(_Section):
     engine: Literal["openwakeword", "porcupine"] = "openwakeword"
     words: list[str] = Field(
@@ -202,6 +208,7 @@ class AppSettings(BaseSettings):
     paths: PathsSettings = Field(default_factory=PathsSettings)
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
     llm: LLMSettings
+    brain: BrainSettings = Field(default_factory=BrainSettings)
     voice: VoiceSettings = Field(default_factory=VoiceSettings)
     memory: MemorySettings = Field(default_factory=MemorySettings)
     security: SecuritySettings = Field(default_factory=SecuritySettings)

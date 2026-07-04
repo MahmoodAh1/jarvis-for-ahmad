@@ -91,6 +91,8 @@ def _parse_tool_arguments(raw: str | None) -> dict[str, Any]:
         raise ProviderError(
             f"model returned malformed tool arguments: {raw!r}"
         ) from exc
+    if parsed is None:
+        return {}  # some models emit JSON null for no-arg tools (seen live on Groq)
     if not isinstance(parsed, dict):
         raise ProviderError(f"tool arguments must be a JSON object, got: {raw!r}")
     return parsed

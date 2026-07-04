@@ -64,6 +64,11 @@ llm:
       kind: anthropic
       api_key_env: ANTHROPIC_API_KEY
 
+brain:
+  max_tool_iterations: 8 # tool-call rounds per turn before forcing a text answer
+  tool_timeout_s: 30
+  max_history_messages: 40 # conversation window passed to the model
+
 voice:
   enabled: true
   wake:

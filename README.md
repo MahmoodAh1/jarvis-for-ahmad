@@ -35,7 +35,7 @@ uv run mypy assistant  # type check
 | 1 | Scaffold: layered config, logging, crash reporting, domain models | done |
 | 2 | Kernel: event bus, DI container, lifecycle | done |
 | 3 | LLM provider layer (Groq/Gemini/Ollama + 4 more via adapters) | done |
-| 4 | Brain v1 — working text-chat assistant | — |
+| 4 | Brain v1 — working text-chat assistant | done |
 | 5 | Database + memory system | — |
 | 6 | Security: permissions, vault, audit | — |
 | 7 | Tool framework + Windows automation | — |

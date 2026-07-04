@@ -1,8 +1,8 @@
 """Entry point: ``python -m assistant`` / ``jarvis``.
 
-Default action boots the kernel, which starts all registered components and
-idles until Ctrl+C. Interactive components (brain, voice, UI) attach in later
-milestones; ``--doctor`` runs environment readiness checks and exits.
+Default action boots the kernel with the brain and terminal chat attached —
+a working conversational assistant in the terminal. ``--doctor`` runs
+environment readiness checks and exits.
 """
 
 from __future__ import annotations
@@ -17,10 +17,17 @@ from pathlib import Path
 from loguru import logger
 
 from assistant import __version__
+from assistant.brain.orchestrator import Orchestrator
 from assistant.config.loader import load_settings
 from assistant.config.settings import AppSettings
+from assistant.core.components import CallbackComponent
 from assistant.core.errors import ConfigError, KernelError
 from assistant.core.kernel import Kernel
+from assistant.llm.registry import ProviderRegistry
+from assistant.llm.router import ModelRouter
+from assistant.llm.usage import UsageTracker
+from assistant.tools import ToolRegistry, register_builtin_tools
+from assistant.ui.repl import TerminalChat
 from assistant.utils.crash import install_crash_handler
 from assistant.utils.logging import setup_logging
 
@@ -67,7 +74,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: cannot create runtime directories: {exc}", file=sys.stderr)
         return 2
 
-    setup_logging(settings.logging, settings.paths.logs_dir, debug=settings.app.debug)
+    # In chat mode the terminal is the conversation surface — keep it quiet;
+    # full detail still goes to the log file. --debug and --doctor show all.
+    console_level = None if (args.doctor or settings.app.debug) else "WARNING"
+    setup_logging(
+        settings.logging,
+        settings.paths.logs_dir,
+        debug=settings.app.debug,
+        console_level=console_level,
+    )
     install_crash_handler(settings.paths.logs_dir)
     logger.info("Jarvis {} — profile {!r}", __version__, settings.app.profile)
 
@@ -77,11 +92,24 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _run_kernel(settings: AppSettings) -> int:
+    """Composition root: build the assistant and run it until shutdown."""
     kernel = Kernel(settings, hard_exit_after_s=15.0)
-    logger.info(
-        "Starting Jarvis core — no interactive components yet "
-        "(the brain arrives in a later milestone). Press Ctrl+C to stop."
+
+    provider_registry = ProviderRegistry(settings.llm)
+    usage = UsageTracker(settings.paths.data_dir)
+    router = ModelRouter(settings.llm, provider_registry, usage)
+    tools = ToolRegistry()
+    register_builtin_tools(tools, usage)
+    orchestrator = Orchestrator(settings, router, tools, kernel.bus)
+
+    # Registered first so it stops last: providers must outlive their users.
+    kernel.add_component(
+        CallbackComponent("llm-providers", on_stop=provider_registry.close_all)
     )
+    kernel.add_component(
+        TerminalChat(orchestrator, usage, tools, on_exit=kernel.request_shutdown)
+    )
+
     try:
         asyncio.run(kernel.run())
     except KeyboardInterrupt:
