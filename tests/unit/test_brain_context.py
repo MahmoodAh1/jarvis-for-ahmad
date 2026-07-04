@@ -39,6 +39,27 @@ def test_context_layout(settings: AppSettings) -> None:
     assert messages[-1].role is Role.USER
 
 
+def test_memory_block_rendered_between_system_and_history(
+    settings: AppSettings,
+) -> None:
+    from assistant.models.memory import MemoryRecord, MemoryType
+
+    builder = ContextBuilder(settings)
+    memories = [
+        MemoryRecord(
+            type=MemoryType.SEMANTIC,
+            content="user runs an AI services company",
+            importance=8,
+        )
+    ]
+    messages = builder.build([], "hello", memories=memories)
+    assert messages[1].role is Role.SYSTEM
+    assert "What you remember" in (messages[1].content or "")
+    assert "AI services company" in (messages[1].content or "")
+    # without memories there is no second system message
+    assert len(builder.build([], "hello")) == 2
+
+
 def test_window_returns_recent_messages() -> None:
     conversation = Conversation()
     for i in range(10):

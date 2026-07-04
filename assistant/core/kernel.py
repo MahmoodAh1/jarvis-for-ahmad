@@ -103,14 +103,17 @@ class Kernel:
 
     async def _stop_components(self) -> None:
         for component in reversed(self._started):
+            # Components with slow-but-bounded shutdown work (e.g. memory
+            # flushing a final extraction) may declare their own grace.
+            grace = getattr(component, "stop_grace_s", None) or self._stop_grace_s
             logger.info("Stopping component {!r}", component.name)
             try:
-                await asyncio.wait_for(component.stop(), timeout=self._stop_grace_s)
+                await asyncio.wait_for(component.stop(), timeout=grace)
             except TimeoutError:
                 logger.error(
                     "Component {!r} did not stop within {}s — continuing",
                     component.name,
-                    self._stop_grace_s,
+                    grace,
                 )
             except Exception:
                 logger.exception("Component {!r} raised during stop", component.name)

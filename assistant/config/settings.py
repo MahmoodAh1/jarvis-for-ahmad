@@ -158,6 +158,11 @@ class DecayHalfLives(_Section):
 
 
 class MemorySettings(_Section):
+    enabled: bool = True
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    dedupe_similarity: float = Field(default=0.9, ge=0, le=1)
+    consolidation_similarity: float = Field(default=0.82, ge=0, le=1)
+    consolidation_min_cluster: int = Field(default=3, ge=2)
     retrieval_top_k: int = Field(default=6, ge=1, le=50)
     context_token_budget: int = Field(default=1200, ge=100)
     max_new_memories_per_turn: int = Field(default=5, ge=0)

@@ -23,9 +23,15 @@ from assistant.config.settings import AppSettings
 from assistant.core.components import CallbackComponent
 from assistant.core.errors import ConfigError, KernelError
 from assistant.core.kernel import Kernel
+from assistant.database.engine import Database
 from assistant.llm.registry import ProviderRegistry
 from assistant.llm.router import ModelRouter
 from assistant.llm.usage import UsageTracker
+from assistant.memory.consolidation import Consolidator
+from assistant.memory.embeddings import FastEmbedEmbedder
+from assistant.memory.extractor import MemoryExtractor
+from assistant.memory.manager import MemoryManager
+from assistant.memory.stores.vector import VectorStore
 from assistant.tools import ToolRegistry, register_builtin_tools
 from assistant.ui.repl import TerminalChat
 from assistant.utils.crash import install_crash_handler
@@ -100,14 +106,35 @@ def _run_kernel(settings: AppSettings) -> int:
     router = ModelRouter(settings.llm, provider_registry, usage)
     tools = ToolRegistry()
     register_builtin_tools(tools, usage)
-    orchestrator = Orchestrator(settings, router, tools, kernel.bus)
 
-    # Registered first so it stops last: providers must outlive their users.
+    memory: MemoryManager | None = None
+    if settings.memory.enabled:
+        memory = MemoryManager(
+            settings,
+            Database(settings.sqlite_path()),
+            VectorStore(settings.chroma_path()),
+            FastEmbedEmbedder(
+                settings.memory.embedding_model,
+                cache_dir=settings.paths.data_dir / "models",
+            ),
+            MemoryExtractor(
+                router, max_per_exchange=settings.memory.max_new_memories_per_turn
+            ),
+            Consolidator(router),
+        )
+    orchestrator = Orchestrator(settings, router, tools, kernel.bus, memory=memory)
+
+    # Registered first so it stops last: providers must outlive their users
+    # (shutdown-time memory extraction still needs the fast model).
     kernel.add_component(
         CallbackComponent("llm-providers", on_stop=provider_registry.close_all)
     )
+    if memory is not None:
+        kernel.add_component(memory)
     kernel.add_component(
-        TerminalChat(orchestrator, usage, tools, on_exit=kernel.request_shutdown)
+        TerminalChat(
+            orchestrator, usage, tools, memory=memory, on_exit=kernel.request_shutdown
+        )
     )
 
     try:

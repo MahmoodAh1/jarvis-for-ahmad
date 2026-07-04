@@ -185,6 +185,40 @@ async def test_runaway_tool_loop_forces_final_answer(
     assert router.requests[2].tools == []  # final call is tools-disabled
 
 
+async def test_memory_hooks_retrieve_and_post_turn(
+    settings: AppSettings, bus: EventBus
+) -> None:
+    from assistant.models.memory import MemoryRecord, MemoryType
+
+    class FakeMemory:
+        def __init__(self) -> None:
+            self.queries: list[str] = []
+            self.post_turns: list[tuple[str, str]] = []
+
+        async def retrieve(self, query: str, top_k: int | None = None):
+            self.queries.append(query)
+            return [
+                MemoryRecord(
+                    type=MemoryType.SEMANTIC, content="user prefers uv", importance=7
+                )
+            ]
+
+        def schedule_post_turn(self, user_text, assistant_text, turn_messages):
+            self.post_turns.append((user_text, assistant_text))
+
+    memory = FakeMemory()
+    router = ScriptedRouter([_text_turn("Using uv, as you prefer.")])
+    orchestrator = Orchestrator(
+        settings, router, _registry(), bus, memory=memory  # type: ignore[arg-type]
+    )
+    reply = await orchestrator.run_turn("set up the project")
+
+    assert memory.queries == ["set up the project"]
+    memory_message = router.requests[0].messages[1]
+    assert "user prefers uv" in (memory_message.content or "")
+    assert memory.post_turns == [("set up the project", reply)]
+
+
 async def test_history_carries_across_turns(
     settings: AppSettings, bus: EventBus
 ) -> None:

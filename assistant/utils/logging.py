@@ -107,5 +107,5 @@ def setup_logging(
         )
 
     logging.basicConfig(handlers=[InterceptHandler()], level=0, force=True)
-    for noisy in ("urllib3", "httpx", "httpcore"):
+    for noisy in ("urllib3", "httpx", "httpcore", "chromadb", "onnxruntime", "alembic"):
         logging.getLogger(noisy).setLevel(logging.WARNING)

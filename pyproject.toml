@@ -19,6 +19,11 @@ dependencies = [
     "openai>=1.60",
     "anthropic>=0.40",
     "google-genai>=1.0",
+    "sqlalchemy>=2.0.30",
+    "aiosqlite>=0.20",
+    "alembic>=1.13",
+    "chromadb>=1.0",
+    "fastembed>=0.6",
 ]
 
 [project.scripts]

@@ -51,3 +51,7 @@ class StructuredOutputError(LLMError):
 
 class ToolError(JarvisError):
     """Tool registration or definition problem (execution failures are ToolResults)."""
+
+
+class DatabaseError(JarvisError):
+    """Database initialization or migration failure."""

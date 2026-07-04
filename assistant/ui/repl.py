@@ -12,6 +12,7 @@ import asyncio
 import sys
 import threading
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from loguru import logger
 from rich.console import Console
@@ -22,11 +23,16 @@ from assistant.llm.usage import UsageTracker
 from assistant.tools.registry import ToolRegistry
 from assistant.utils.aio import spawn
 
+if TYPE_CHECKING:
+    from assistant.memory.manager import MemoryManager
+
 _HELP = """commands:
-  /help    show this help
-  /tools   list available tools
-  /usage   show today's LLM usage
-  /exit    quit (also /quit or Ctrl+C)"""
+  /help             show this help
+  /tools            list available tools
+  /usage            show today's LLM usage
+  /memory           list recent long-term memories
+  /memory maintain  run decay + consolidation now
+  /exit             quit (also /quit or Ctrl+C)"""
 
 
 class _StdinReader:
@@ -59,11 +65,13 @@ class TerminalChat:
         usage: UsageTracker,
         tools: ToolRegistry,
         *,
+        memory: MemoryManager | None = None,
         on_exit: Callable[[str], None],
     ) -> None:
         self._orchestrator = orchestrator
         self._usage = usage
         self._tools = tools
+        self._memory = memory
         self._on_exit = on_exit
         self._task: asyncio.Task[None] | None = None
         self._console = Console()
@@ -100,6 +108,9 @@ class TerminalChat:
                 for name in self._tools.names():
                     console.print(f"  {name}")
                 continue
+            if text.startswith("/memory"):
+                await self._memory_command(text)
+                continue
             if text == "/usage":
                 summary = self._usage.today()
                 console.print(
@@ -108,6 +119,29 @@ class TerminalChat:
                 )
                 continue
             await self._respond(text)
+
+    async def _memory_command(self, text: str) -> None:
+        console = self._console
+        if self._memory is None:
+            console.print("  memory is disabled (memory.enabled: false)")
+            return
+        if text.strip() == "/memory maintain":
+            report = await self._memory.run_maintenance()
+            console.print(
+                f"  archived {report.archived}, "
+                f"consolidated {report.consolidated_clusters} cluster(s)"
+            )
+            return
+        records = await self._memory.list_recent(15)
+        if not records:
+            console.print("  no memories yet — they accumulate as you chat")
+            return
+        for record in records:
+            console.print(
+                f"  [dim]{record.type.value:<10} imp {record.importance:>2}[/dim] "
+                f"{record.content}",
+                highlight=False,
+            )
 
     async def _respond(self, text: str) -> None:
         console = self._console

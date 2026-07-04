@@ -10,6 +10,7 @@ bus, so the terminal today and voice/GUI later consume the same stream.
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from loguru import logger
@@ -27,8 +28,12 @@ from assistant.core.errors import LLMError
 from assistant.core.events.bus import EventBus
 from assistant.llm.base import LLMRequest, LLMResponse
 from assistant.llm.router import ModelRouter
+from assistant.models.memory import MemoryRecord
 from assistant.models.messages import ChatMessage, Role
 from assistant.tools.registry import ToolRegistry
+
+if TYPE_CHECKING:
+    from assistant.memory.manager import MemoryManager
 
 
 class Orchestrator:
@@ -38,11 +43,13 @@ class Orchestrator:
         router: ModelRouter,
         tools: ToolRegistry,
         bus: EventBus,
+        memory: MemoryManager | None = None,
     ) -> None:
         self._settings = settings
         self._router = router
         self._tools = tools
         self._bus = bus
+        self._memory = memory
         self._context = ContextBuilder(settings)
         self._executor = ToolExecutor(
             tools, bus, timeout_s=settings.brain.tool_timeout_s
@@ -59,9 +66,17 @@ class Orchestrator:
         await self._bus.publish(
             TurnStartedEvent(source="brain", correlation_id=turn_id, text=user_text)
         )
+        memories: list[MemoryRecord] = []
+        if self._memory is not None:
+            try:
+                memories = await self._memory.retrieve(user_text)
+            except Exception:
+                # A broken memory system degrades the answer; it must not kill it.
+                logger.exception("Memory retrieval failed; continuing without")
         base = self._context.build(
             self.conversation.window(self._settings.brain.max_history_messages),
             user_text,
+            memories=memories,
         )
         turn_messages: list[ChatMessage] = []
         text_parts: list[str] = []
@@ -109,8 +124,11 @@ class Orchestrator:
         self.conversation.extend(
             [ChatMessage(role=Role.USER, content=user_text), *turn_messages]
         )
+        full_text = "".join(text_parts)
+        if self._memory is not None:
+            self._memory.schedule_post_turn(user_text, full_text, turn_messages)
         await self._bus.publish(
             ResponseCompletedEvent(
-                source="brain", correlation_id=turn_id, text="".join(text_parts)
+                source="brain", correlation_id=turn_id, text=full_text
             )
         )

@@ -89,6 +89,11 @@ voice:
     api_key_env: CARTESIA_API_KEY
 
 memory:
+  enabled: true
+  embedding_model: BAAI/bge-small-en-v1.5 # local ONNX via fastembed; ~130MB one-time download
+  dedupe_similarity: 0.9 # candidates this close to an existing memory merge instead of insert
+  consolidation_similarity: 0.82 # episodic memories this close cluster into one semantic memory
+  consolidation_min_cluster: 3
   retrieval_top_k: 6
   context_token_budget: 1200
   max_new_memories_per_turn: 5

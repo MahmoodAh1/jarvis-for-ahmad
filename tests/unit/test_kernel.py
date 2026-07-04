@@ -105,6 +105,23 @@ async def test_shutdown_event_exits_run(settings: AppSettings) -> None:
     await asyncio.wait_for(run_task, timeout=2.0)
 
 
+async def test_component_stop_grace_override(settings: AppSettings) -> None:
+    class SlowStop:
+        name = "slow"
+        stop_grace_s = 0.05  # component declares its own (short) grace
+
+        async def start(self) -> None:
+            pass
+
+        async def stop(self) -> None:
+            await asyncio.sleep(60)
+
+    kernel = Kernel(settings, stop_grace_s=30.0)  # would hang without the override
+    kernel.add_component(SlowStop())
+    await kernel.start()
+    await asyncio.wait_for(kernel.shutdown("test"), timeout=2.0)
+
+
 async def test_shutdown_is_idempotent(settings: AppSettings) -> None:
     kernel = Kernel(settings)
     await kernel.start()
