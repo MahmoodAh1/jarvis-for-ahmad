@@ -1,0 +1,7 @@
+name: system_info
+version: 1.0.0
+description: Report CPU, memory, disk, and battery status.
+author: Jarvis core
+requires_core: ">=0.1"
+permissions:
+  - system.read

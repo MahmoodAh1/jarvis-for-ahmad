@@ -40,5 +40,5 @@ uv run mypy assistant  # type check
 | 6 | Security: permissions, vault, audit | done |
 | 7 | Tool framework + Windows automation | done |
 | 8 | Voice: wake word, Cartesia Ink STT, Cartesia Sonic TTS | done |
-| 9 | Plugin framework + bundled plugins | — |
+| 9 | Plugin framework + bundled plugins | done |
 | 10–14 | Web, vision, agents, GUI, packaging | — |

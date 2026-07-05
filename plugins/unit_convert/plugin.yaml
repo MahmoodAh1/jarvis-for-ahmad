@@ -1,0 +1,6 @@
+name: unit_convert
+version: 1.0.0
+description: Convert between common units of length, mass, and temperature.
+author: Jarvis core
+requires_core: ">=0.1"
+permissions: []

@@ -33,6 +33,7 @@ from assistant.memory.embeddings import FastEmbedEmbedder
 from assistant.memory.extractor import MemoryExtractor
 from assistant.memory.manager import MemoryManager
 from assistant.memory.stores.vector import VectorStore
+from assistant.plugins.manager import PluginManager
 from assistant.security.audit import AuditLog
 from assistant.security.confirmations import ConfirmationService
 from assistant.security.service import SecurityService
@@ -197,6 +198,11 @@ def _run_kernel(settings: AppSettings) -> int:
     if memory is not None:
         kernel.add_component(memory)
 
+    plugin_manager = PluginManager(
+        settings.plugins, kernel.bus, tools, settings.paths.plugins_dir
+    )
+    kernel.add_component(plugin_manager)
+
     voice = build_voice_pipeline(settings, kernel.bus, orchestrator, vault)
     if voice is not None:
         kernel.add_component(voice)
@@ -208,6 +214,7 @@ def _run_kernel(settings: AppSettings) -> int:
             tools,
             memory=memory,
             confirmations=confirmations,
+            plugins=plugin_manager,
             on_exit=kernel.request_shutdown,
         )
     )

@@ -55,3 +55,11 @@ class ToolError(JarvisError):
 
 class DatabaseError(JarvisError):
     """Database initialization or migration failure."""
+
+
+class PluginError(JarvisError):
+    """Plugin discovery, validation, or lifecycle failure."""
+
+
+class PermissionDeniedError(JarvisError):
+    """A plugin attempted to use a capability scope it was not granted."""

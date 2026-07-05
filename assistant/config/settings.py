@@ -34,6 +34,7 @@ class AppInfoSettings(_Section):
 class PathsSettings(_Section):
     data_dir: Path = Path("data")
     logs_dir: Path = Path("logs")
+    plugins_dir: Path = Path("plugins")
 
 
 class LoggingSettings(_Section):
@@ -193,6 +194,18 @@ class AutomationSettings(_Section):
     power_action_delay_s: int = Field(default=30, ge=0)  # grace before shutdown/restart
 
 
+class PluginsSettings(_Section):
+    enabled: bool = True
+    auto_grant: bool = True  # grant each plugin the scopes its manifest requests
+    disabled: list[str] = Field(default_factory=list)
+    grants: dict[str, list[str]] = Field(
+        default_factory=dict
+    )  # used when auto_grant=false
+    settings: dict[str, dict[str, object]] = Field(
+        default_factory=dict
+    )  # per-plugin config
+
+
 class WebSettings(_Section):
     search_backend: Literal["ddgs", "tavily", "searxng"] = "ddgs"
     max_search_results: int = Field(default=6, ge=1, le=20)
@@ -227,6 +240,7 @@ class AppSettings(BaseSettings):
     memory: MemorySettings = Field(default_factory=MemorySettings)
     security: SecuritySettings = Field(default_factory=SecuritySettings)
     automation: AutomationSettings = Field(default_factory=AutomationSettings)
+    plugins: PluginsSettings = Field(default_factory=PluginsSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     ui: UISettings = Field(default_factory=UISettings)
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)

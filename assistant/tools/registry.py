@@ -41,6 +41,10 @@ class ToolRegistry:
         self._tools[spec.name] = Tool(spec=spec, handler=handler)
         logger.debug("Registered tool {!r} (tier {})", spec.name, spec.tier.name)
 
+    def unregister(self, name: str) -> None:
+        """Remove a tool (used when a plugin stops)."""
+        self._tools.pop(name, None)
+
     def specs(self) -> list[ToolSpec]:
         return [tool.spec for tool in self._tools.values()]
 

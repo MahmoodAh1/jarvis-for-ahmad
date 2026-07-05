@@ -112,3 +112,5 @@ def _resolve_paths(settings: AppSettings, root: Path) -> None:
         paths.data_dir = root / paths.data_dir
     if not paths.logs_dir.is_absolute():
         paths.logs_dir = root / paths.logs_dir
+    if not paths.plugins_dir.is_absolute():
+        paths.plugins_dir = root / paths.plugins_dir

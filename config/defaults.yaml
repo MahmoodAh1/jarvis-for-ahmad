@@ -14,6 +14,7 @@ app:
 paths:
   data_dir: data # relative paths resolve against the project root
   logs_dir: logs
+  plugins_dir: plugins # bundled + local plugins live here
 
 logging:
   level: INFO # TRACE | DEBUG | INFO | SUCCESS | WARNING | ERROR | CRITICAL
@@ -126,6 +127,13 @@ automation:
   shell_timeout_s: 30
   max_output_chars: 4000 # shell/process output is truncated to this before returning
   power_action_delay_s: 30 # seconds before a shutdown/restart fires (cancelable)
+
+plugins:
+  enabled: true
+  auto_grant: true # grant each plugin the permission scopes its manifest requests
+  disabled: [] # plugin names to skip loading
+  grants: {} # per-plugin scope grants, consulted only when auto_grant is false
+  settings: {} # per-plugin config, e.g. settings: {spotify: {client_id: "..."}}
 
 web:
   search_backend: ddgs # ddgs (keyless) | tavily | searxng

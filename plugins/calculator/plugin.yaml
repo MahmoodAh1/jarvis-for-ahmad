@@ -1,0 +1,6 @@
+name: calculator
+version: 1.0.0
+description: Evaluate arithmetic expressions safely (no code execution).
+author: Jarvis core
+requires_core: ">=0.1"
+permissions: []

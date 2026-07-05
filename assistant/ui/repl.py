@@ -25,11 +25,13 @@ from assistant.utils.aio import spawn
 
 if TYPE_CHECKING:
     from assistant.memory.manager import MemoryManager
+    from assistant.plugins.manager import PluginManager
     from assistant.security.confirmations import ConfirmationService
 
 _HELP = """commands:
   /help             show this help
   /tools            list available tools
+  /plugins          list loaded plugins and their status
   /usage            show today's LLM usage
   /memory           list recent long-term memories
   /memory maintain  run decay + consolidation now
@@ -68,6 +70,7 @@ class TerminalChat:
         *,
         memory: MemoryManager | None = None,
         confirmations: ConfirmationService | None = None,
+        plugins: PluginManager | None = None,
         on_exit: Callable[[str], None],
     ) -> None:
         self._orchestrator = orchestrator
@@ -75,6 +78,7 @@ class TerminalChat:
         self._tools = tools
         self._memory = memory
         self._confirmations = confirmations
+        self._plugins = plugins
         self._on_exit = on_exit
         self._task: asyncio.Task[None] | None = None
         self._reader: _StdinReader | None = None
@@ -116,6 +120,9 @@ class TerminalChat:
                 for name in self._tools.names():
                     console.print(f"  {name}")
                 continue
+            if text == "/plugins":
+                self._show_plugins()
+                continue
             if text.startswith("/memory"):
                 await self._memory_command(text)
                 continue
@@ -127,6 +134,26 @@ class TerminalChat:
                 )
                 continue
             await self._respond(text)
+
+    def _show_plugins(self) -> None:
+        console = self._console
+        if self._plugins is None:
+            console.print("  plugins are disabled")
+            return
+        statuses = self._plugins.statuses()
+        if not statuses:
+            console.print("  no plugins discovered")
+            return
+        for plugin in statuses:
+            colour = {"running": "green", "failed": "red"}.get(
+                plugin.state.value, "yellow"
+            )
+            detail = f" — {plugin.detail}" if plugin.detail else ""
+            console.print(
+                f"  [{colour}]{plugin.state.value:<10}[/{colour}] "
+                f"{plugin.name} v{plugin.version}{detail}",
+                highlight=False,
+            )
 
     async def _memory_command(self, text: str) -> None:
         console = self._console
