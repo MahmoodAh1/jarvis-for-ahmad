@@ -27,23 +27,29 @@ def _escape(text: str) -> str:
     return text.replace("'", "''").replace("\n", " ").replace("{", "").replace("}", "")
 
 
-def register_notification_tools(registry: ToolRegistry) -> None:
-    def _notify(title: str, body: str) -> str:
-        script = _TOAST_SCRIPT.replace("{title}", _escape(title)).replace(
-            "{body}", _escape(body)
-        )
-        completed = subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
-            capture_output=True,
-            text=True,
-            timeout=15,
-        )
-        if completed.returncode != 0:
-            return f"Notification failed: {(completed.stderr or '').strip()}"
-        return "Notification shown."
+def show_toast(title: str, body: str = "") -> str:
+    """Show a Windows toast synchronously. Reusable by any subsystem."""
+    script = _TOAST_SCRIPT.replace("{title}", _escape(title)).replace(
+        "{body}", _escape(body)
+    )
+    completed = subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    if completed.returncode != 0:
+        return f"Notification failed: {(completed.stderr or '').strip()}"
+    return "Notification shown."
 
+
+async def show_toast_async(title: str, body: str = "") -> str:
+    return await run_blocking(show_toast, title, body)
+
+
+def register_notification_tools(registry: ToolRegistry) -> None:
     async def notify(title: str, body: str = "") -> str:
-        return await run_blocking(_notify, title, body)
+        return await show_toast_async(title, body)
 
     registry.register(
         ToolSpec(

@@ -38,11 +38,13 @@ from assistant.security.audit import AuditLog
 from assistant.security.confirmations import ConfirmationService
 from assistant.security.service import SecurityService
 from assistant.security.vault import SecretVault
+from assistant.services.productivity import ProductivityService
 from assistant.tools import ToolRegistry, register_builtin_tools
 from assistant.ui.repl import TerminalChat
 from assistant.utils.crash import install_crash_handler
 from assistant.utils.logging import setup_logging
 from assistant.voice import build_voice_pipeline
+from assistant.web import register_web_tools
 
 
 @dataclass(frozen=True)
@@ -148,6 +150,12 @@ def main(argv: list[str] | None = None) -> int:
     return _run_kernel(settings)
 
 
+async def _close_web_client() -> None:
+    from assistant.web.client import close_client
+
+    await close_client()
+
+
 def _run_kernel(settings: AppSettings) -> int:
     """Composition root: build the assistant and run it until shutdown."""
     kernel = Kernel(settings, hard_exit_after_s=15.0)
@@ -166,6 +174,7 @@ def _run_kernel(settings: AppSettings) -> int:
     )
     security = SecurityService(settings.security, confirmations, audit)
     register_automation_tools(tools, security.policy, settings.automation)
+    register_web_tools(tools, settings.web)
 
     memory: MemoryManager | None = None
     if settings.memory.enabled:
@@ -192,11 +201,16 @@ def _run_kernel(settings: AppSettings) -> int:
     kernel.add_component(
         CallbackComponent("llm-providers", on_stop=provider_registry.close_all)
     )
+    kernel.add_component(CallbackComponent("web-client", on_stop=_close_web_client))
     kernel.add_component(
         CallbackComponent("database", on_start=db.init, on_stop=db.dispose)
     )
     if memory is not None:
         kernel.add_component(memory)
+
+    from assistant.automation.notifications import show_toast_async
+
+    kernel.add_component(ProductivityService(db, kernel.bus, tools, show_toast_async))
 
     plugin_manager = PluginManager(
         settings.plugins, kernel.bus, tools, settings.paths.plugins_dir

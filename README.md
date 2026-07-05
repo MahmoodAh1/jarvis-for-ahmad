@@ -41,4 +41,5 @@ uv run mypy assistant  # type check
 | 7 | Tool framework + Windows automation | done |
 | 8 | Voice: wake word, Cartesia Ink STT, Cartesia Sonic TTS | done |
 | 9 | Plugin framework + bundled plugins | done |
-| 10–14 | Web, vision, agents, GUI, packaging | — |
+| 10 | Web (search/weather/wiki/finance) + productivity (todos/notes/reminders/timers) | done |
+| 11–14 | Vision, agents, GUI, packaging | — |
