@@ -43,4 +43,5 @@ uv run mypy assistant  # type check
 | 9 | Plugin framework + bundled plugins | done |
 | 10 | Web (search/weather/wiki/finance) + productivity (todos/notes/reminders/timers) | done |
 | 11 | Vision: screenshots, OCR, UI-tree, PDF, LLM screen analysis | done |
-| 12–14 | Agents, GUI, packaging | — |
+| 12 | Multi-agent system: planner, coordinator, specialists | done |
+| 13–14 | GUI, packaging | — |

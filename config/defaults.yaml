@@ -128,6 +128,13 @@ automation:
   max_output_chars: 4000 # shell/process output is truncated to this before returning
   power_action_delay_s: 30 # seconds before a shutdown/restart fires (cancelable)
 
+agents:
+  enabled: true # the planner/coordinator/specialist team, reachable via the task.delegate tool
+  max_steps: 8 # tool-call rounds per agent before it must answer
+  max_cost_usd: 0.5 # per-agent budget ceiling (free-tier models cost $0)
+  timeout_s: 180 # per-agent wall-clock limit
+  planner_role: chat # which LLM role decomposes goals into a plan
+
 vision:
   enabled: true
   ocr_languages: [en]

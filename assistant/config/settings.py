@@ -194,6 +194,14 @@ class AutomationSettings(_Section):
     power_action_delay_s: int = Field(default=30, ge=0)  # grace before shutdown/restart
 
 
+class AgentSettings(_Section):
+    enabled: bool = True
+    max_steps: int = Field(default=8, ge=1, le=32)
+    max_cost_usd: float = Field(default=0.5, ge=0)
+    timeout_s: float = Field(default=180.0, gt=0)
+    planner_role: Literal["chat", "fast"] = "chat"
+
+
 class VisionSettings(_Section):
     enabled: bool = True
     ocr_languages: list[str] = Field(default_factory=lambda: ["en"])
@@ -249,6 +257,7 @@ class AppSettings(BaseSettings):
     security: SecuritySettings = Field(default_factory=SecuritySettings)
     automation: AutomationSettings = Field(default_factory=AutomationSettings)
     vision: VisionSettings = Field(default_factory=VisionSettings)
+    agents: AgentSettings = Field(default_factory=AgentSettings)
     plugins: PluginsSettings = Field(default_factory=PluginsSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     ui: UISettings = Field(default_factory=UISettings)

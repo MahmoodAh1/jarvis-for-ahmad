@@ -199,6 +199,20 @@ def _run_kernel(settings: AppSettings) -> int:
         settings, router, tools, kernel.bus, memory=memory, security=security
     )
 
+    if settings.agents.enabled:
+        from assistant.agents.system import MultiAgentSystem
+        from assistant.brain.tool_executor import ToolExecutor
+
+        agent_executor = ToolExecutor(
+            tools,
+            kernel.bus,
+            timeout_s=settings.brain.tool_timeout_s,
+            security=security,
+        )
+        MultiAgentSystem(
+            router, tools, kernel.bus, settings.agents, agent_executor
+        ).register_tool(tools)
+
     # Registered first so it stops last: providers must outlive their users
     # (shutdown-time memory extraction still needs the fast model), and the
     # database must outlive everything that audits or persists.

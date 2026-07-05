@@ -92,6 +92,39 @@ def register_file_tools(registry: ToolRegistry, policy: SecurityPolicy) -> None:
         file_info,
     )
 
+    async def read_text(path: str, max_chars: int = 8000) -> str:
+        target = _resolve(path)
+        if not target.is_file():
+            return f"Not a file: {target}"
+
+        def _read() -> str:
+            try:
+                return target.read_text(encoding="utf-8", errors="replace")
+            except OSError as exc:
+                return f"Could not read {target}: {exc}"
+
+        text = await run_blocking(_read)
+        from assistant.automation.common import truncate
+
+        return truncate(text, max_chars)
+
+    registry.register(
+        ToolSpec(
+            name="files.read_text",
+            description="Read the text contents of a file.",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string"},
+                    "max_chars": {"type": "integer"},
+                },
+                "required": ["path"],
+            },
+            tier=SAFE,
+        ),
+        read_text,
+    )
+
     async def create_folder(path: str) -> str:
         target = _resolve(path)
         if (refusal := _guard_mutation(policy, target)) is not None:
