@@ -84,6 +84,15 @@ class Kernel:
         finally:
             await self.shutdown(self._shutdown_reason)
 
+    async def wait_closed(self) -> str:
+        """Block until shutdown is requested; returns the reason.
+
+        For surfaces (e.g. the GUI) that call ``start()`` themselves, show their
+        windows, then await this before calling ``shutdown()``.
+        """
+        await self._shutdown_requested.wait()
+        return self._shutdown_reason
+
     async def shutdown(self, reason: str = "requested") -> None:
         """Stop components in reverse order, then the bus. Idempotent."""
         if self._stopped:

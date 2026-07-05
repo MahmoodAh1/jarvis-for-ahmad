@@ -20,6 +20,14 @@ copy env.example .env    # then fill in CARTESIA_API_KEY + free GROQ/GEMINI keys
 uv run jarvis --doctor
 ```
 
+## Running
+
+```powershell
+uv run jarvis            # GUI (floating bubble + chat window)
+uv run jarvis --no-ui    # terminal chat instead
+uv run jarvis --doctor   # environment readiness check
+```
+
 ## Development
 
 ```powershell
@@ -44,4 +52,5 @@ uv run mypy assistant  # type check
 | 10 | Web (search/weather/wiki/finance) + productivity (todos/notes/reminders/timers) | done |
 | 11 | Vision: screenshots, OCR, UI-tree, PDF, LLM screen analysis | done |
 | 12 | Multi-agent system: planner, coordinator, specialists | done |
-| 13–14 | GUI, packaging | — |
+| 13 | GUI: PySide6 bubble, chat, panels (dark glass) | done |
+| 14 | Packaging | — |

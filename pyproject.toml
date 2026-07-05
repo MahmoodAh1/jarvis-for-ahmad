@@ -44,6 +44,8 @@ dependencies = [
     "rapidocr-onnxruntime>=1.3",
     "uiautomation>=2.0; sys_platform == 'win32'",
     "pymupdf>=1.24",
+    "pyside6>=6.8",
+    "qasync>=0.27",
 ]
 
 [project.scripts]
@@ -83,6 +85,10 @@ ignore = [
 "assistant/core/events/bus.py" = ["ASYNC109"]
 # the embedded PowerShell WinRT snippet has an unavoidably long assembly-load line
 "assistant/automation/notifications.py" = ["E501"]
+# Qt event-handler overrides (paintEvent, mousePressEvent, ...) must match Qt's
+# camelCase method names to override the C++ virtuals.
+"assistant/ui/widgets/*.py" = ["N802"]
+"assistant/ui/windows/*.py" = ["N802"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["assistant"]

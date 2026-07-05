@@ -64,6 +64,9 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--config-dir", type=Path, help="alternative config directory")
     parser.add_argument("--debug", action="store_true", help="verbose logging")
     parser.add_argument(
+        "--no-ui", action="store_true", help="run in the terminal instead of the GUI"
+    )
+    parser.add_argument(
         "--doctor",
         action="store_true",
         help="run environment readiness checks and exit",
@@ -148,7 +151,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.doctor:
         return _doctor(settings)
-    return _run_kernel(settings)
+    use_gui = settings.ui.enabled and not args.no_ui
+    return _run_kernel(settings, use_gui=use_gui)
 
 
 async def _close_web_client() -> None:
@@ -157,8 +161,19 @@ async def _close_web_client() -> None:
     await close_client()
 
 
-def _run_kernel(settings: AppSettings) -> int:
-    """Composition root: build the assistant and run it until shutdown."""
+@dataclass
+class Assembly:
+    kernel: Kernel
+    orchestrator: Orchestrator
+    usage: UsageTracker
+    tools: ToolRegistry
+    memory: MemoryManager | None
+    confirmations: ConfirmationService
+    plugin_manager: PluginManager
+
+
+def _build_assembly(settings: AppSettings) -> Assembly:
+    """Composition root: build every component and wire the kernel (no surface)."""
     kernel = Kernel(settings, hard_exit_after_s=15.0)
 
     vault = SecretVault()
@@ -239,18 +254,44 @@ def _run_kernel(settings: AppSettings) -> int:
     if voice is not None:
         kernel.add_component(voice)
 
+    return Assembly(
+        kernel=kernel,
+        orchestrator=orchestrator,
+        usage=usage,
+        tools=tools,
+        memory=memory,
+        confirmations=confirmations,
+        plugin_manager=plugin_manager,
+    )
+
+
+def _run_kernel(settings: AppSettings, *, use_gui: bool) -> int:
+    """Build the assembly and run it under the chosen surface (GUI or terminal)."""
+    try:
+        assembly = _build_assembly(settings)
+    except Exception as exc:
+        logger.exception("Failed to assemble Jarvis")
+        print(f"error: could not start: {exc}", file=sys.stderr)
+        return 1
+
+    if use_gui:
+        return _run_gui_surface(assembly)
+    return _run_terminal_surface(assembly)
+
+
+def _run_terminal_surface(assembly: Assembly) -> int:
+    kernel = assembly.kernel
     kernel.add_component(
         TerminalChat(
-            orchestrator,
-            usage,
-            tools,
-            memory=memory,
-            confirmations=confirmations,
-            plugins=plugin_manager,
+            assembly.orchestrator,
+            assembly.usage,
+            assembly.tools,
+            memory=assembly.memory,
+            confirmations=assembly.confirmations,
+            plugins=assembly.plugin_manager,
             on_exit=kernel.request_shutdown,
         )
     )
-
     try:
         asyncio.run(kernel.run())
     except KeyboardInterrupt:
@@ -259,6 +300,22 @@ def _run_kernel(settings: AppSettings) -> int:
         logger.error("Kernel failed: {}", exc)
         return 1
     return 0
+
+
+def _run_gui_surface(assembly: Assembly) -> int:
+    try:
+        from assistant.ui.app import run_gui
+    except ImportError as exc:
+        logger.error("GUI unavailable ({}); falling back to terminal", exc)
+        return _run_terminal_surface(assembly)
+    return run_gui(
+        assembly.kernel,
+        assembly.orchestrator,
+        assembly.usage,
+        memory=assembly.memory,
+        plugins=assembly.plugin_manager,
+        confirmations=assembly.confirmations,
+    )
 
 
 def _writable(path: Path) -> tuple[bool, str]:
