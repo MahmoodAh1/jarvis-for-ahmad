@@ -78,6 +78,22 @@ def to_anthropic_messages(messages: list[ChatMessage]) -> list[dict[str, Any]]:
                 for tc in message.tool_calls
             )
             out.append({"role": "assistant", "content": content})
+        elif message.images:
+            blocks: list[dict[str, Any]] = [
+                {"type": "text", "text": message.content or ""}
+            ]
+            blocks.extend(
+                {
+                    "type": "image",
+                    "source": {
+                        "type": "base64",
+                        "media_type": img.mime_type,
+                        "data": img.data,
+                    },
+                }
+                for img in message.images
+            )
+            out.append({"role": "user", "content": blocks})
         else:
             out.append({"role": message.role.value, "content": message.content or ""})
     return out

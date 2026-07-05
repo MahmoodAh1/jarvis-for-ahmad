@@ -194,6 +194,14 @@ class AutomationSettings(_Section):
     power_action_delay_s: int = Field(default=30, ge=0)  # grace before shutdown/restart
 
 
+class VisionSettings(_Section):
+    enabled: bool = True
+    ocr_languages: list[str] = Field(default_factory=lambda: ["en"])
+    max_llm_image_px: int = Field(
+        default=1600, ge=256
+    )  # longest side sent to the vision LLM
+
+
 class PluginsSettings(_Section):
     enabled: bool = True
     auto_grant: bool = True  # grant each plugin the scopes its manifest requests
@@ -240,6 +248,7 @@ class AppSettings(BaseSettings):
     memory: MemorySettings = Field(default_factory=MemorySettings)
     security: SecuritySettings = Field(default_factory=SecuritySettings)
     automation: AutomationSettings = Field(default_factory=AutomationSettings)
+    vision: VisionSettings = Field(default_factory=VisionSettings)
     plugins: PluginsSettings = Field(default_factory=PluginsSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     ui: UISettings = Field(default_factory=UISettings)

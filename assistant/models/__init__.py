@@ -4,6 +4,7 @@ from assistant.models.events import Event, EventPriority
 from assistant.models.memory import MemoryRecord, MemoryStatus, MemoryType
 from assistant.models.messages import (
     ChatMessage,
+    ImagePart,
     Role,
     TokenUsage,
     ToolCall,
@@ -16,6 +17,7 @@ __all__ = [
     "ChatMessage",
     "Event",
     "EventPriority",
+    "ImagePart",
     "MemoryRecord",
     "MemoryStatus",
     "MemoryType",

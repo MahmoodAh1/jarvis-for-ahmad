@@ -19,6 +19,15 @@ class Role(StrEnum):
     TOOL = "tool"
 
 
+class ImagePart(BaseModel):
+    """An image attached to a message, for vision-capable models."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    data: str  # base64-encoded image bytes
+    mime_type: str = "image/png"
+
+
 class ToolCall(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -61,6 +70,7 @@ class ChatMessage(BaseModel):
     content: str | None = None
     tool_calls: list[ToolCall] = Field(default_factory=list)
     tool_call_id: str | None = None
+    images: list[ImagePart] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _shape_matches_role(self) -> Self:
@@ -70,6 +80,8 @@ class ChatMessage(BaseModel):
             raise ValueError("tool_call_id is only valid on tool messages")
         if self.role is not Role.ASSISTANT and self.tool_calls:
             raise ValueError("only assistant messages may carry tool_calls")
-        if self.content is None and not self.tool_calls:
-            raise ValueError("a message needs content, tool_calls, or both")
+        if self.images and self.role is not Role.USER:
+            raise ValueError("images may only be attached to user messages")
+        if self.content is None and not self.tool_calls and not self.images:
+            raise ValueError("a message needs content, tool_calls, or images")
         return self

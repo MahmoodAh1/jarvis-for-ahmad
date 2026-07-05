@@ -43,6 +43,7 @@ from assistant.tools import ToolRegistry, register_builtin_tools
 from assistant.ui.repl import TerminalChat
 from assistant.utils.crash import install_crash_handler
 from assistant.utils.logging import setup_logging
+from assistant.vision import register_vision_tools
 from assistant.voice import build_voice_pipeline
 from assistant.web import register_web_tools
 
@@ -175,6 +176,9 @@ def _run_kernel(settings: AppSettings) -> int:
     security = SecurityService(settings.security, confirmations, audit)
     register_automation_tools(tools, security.policy, settings.automation)
     register_web_tools(tools, settings.web)
+    register_vision_tools(
+        tools, router, settings.vision, settings.paths.data_dir / "screenshots"
+    )
 
     memory: MemoryManager | None = None
     if settings.memory.enabled:

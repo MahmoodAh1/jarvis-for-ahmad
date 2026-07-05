@@ -7,6 +7,7 @@ when translating tool results back (``FunctionResponse`` wants the name).
 
 from __future__ import annotations
 
+import base64
 from collections.abc import AsyncIterator
 from typing import Any
 from uuid import uuid4
@@ -68,11 +69,14 @@ def to_gemini_contents(messages: list[ChatMessage]) -> list[gtypes.Content]:
                 )
             )
         else:
-            contents.append(
-                gtypes.Content(
-                    role="user", parts=[gtypes.Part(text=message.content or "")]
+            parts = [gtypes.Part(text=message.content or "")]
+            for image in message.images:
+                parts.append(
+                    gtypes.Part.from_bytes(
+                        data=base64.b64decode(image.data), mime_type=image.mime_type
+                    )
                 )
-            )
+            contents.append(gtypes.Content(role="user", parts=parts))
     return contents
 
 
