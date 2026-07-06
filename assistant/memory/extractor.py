@@ -47,9 +47,7 @@ class MemoryExtractor:
         self._router = router
         self._max = max_per_exchange
 
-    async def extract(
-        self, user_text: str, assistant_text: str
-    ) -> list[CandidateMemory]:
+    async def extract(self, user_text: str, assistant_text: str) -> list[CandidateMemory]:
         if self._max == 0:
             return []
         messages = [
@@ -60,9 +58,7 @@ class MemoryExtractor:
             ),
         ]
         try:
-            extracted = await generate_structured(
-                self._router, "fast", messages, ExtractedMemories
-            )
+            extracted = await generate_structured(self._router, "fast", messages, ExtractedMemories)
         except LLMError as exc:
             logger.warning("Memory extraction failed (skipping this exchange): {}", exc)
             return []

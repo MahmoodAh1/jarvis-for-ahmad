@@ -79,9 +79,7 @@ class Coordinator:
         for step in topological_order(plan.steps):
             agent = self._agents.get(step.agent) or next(iter(self._agents.values()))
             context = "\n\n".join(
-                f"[step {dep}] {outputs[dep]}"
-                for dep in step.depends_on
-                if dep in outputs
+                f"[step {dep}] {outputs[dep]}" for dep in step.depends_on if dep in outputs
             )
             task = step.description
             if context:

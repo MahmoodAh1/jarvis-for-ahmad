@@ -65,9 +65,7 @@ class StubExtractor:
         self._candidates = candidates
         self.calls: list[tuple[str, str]] = []
 
-    async def extract(
-        self, user_text: str, assistant_text: str
-    ) -> list[CandidateMemory]:
+    async def extract(self, user_text: str, assistant_text: str) -> list[CandidateMemory]:
         self.calls.append((user_text, assistant_text))
         return self._candidates
 
@@ -89,18 +87,14 @@ async def _make_manager(
     return manager, db, vector
 
 
-def _candidate(
-    content: str, importance: int = 5, memory_type: MemoryType = MemoryType.SEMANTIC
-):
+def _candidate(content: str, importance: int = 5, memory_type: MemoryType = MemoryType.SEMANTIC):
     return CandidateMemory(content=content, type=memory_type, importance=importance)
 
 
 async def test_remember_stores_and_retrieve_finds(tmp_path: Path) -> None:
     manager, _db, _vector = await _make_manager(tmp_path, FakeEmbedder())
     try:
-        record, merged = await manager.remember(
-            _candidate("user's favorite editor is VS Code")
-        )
+        record, merged = await manager.remember(_candidate("user's favorite editor is VS Code"))
         assert record is not None and merged is False
         found = await manager.retrieve("user's favorite editor is VS Code")
         assert found and found[0].content == "user's favorite editor is VS Code"
@@ -111,17 +105,11 @@ async def test_remember_stores_and_retrieve_finds(tmp_path: Path) -> None:
 
 async def test_near_duplicates_merge_and_reinforce(tmp_path: Path) -> None:
     same = [1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-    embedder = FakeEmbedder(
-        {"user loves VS Code": same, "the user loves VS Code": same}
-    )
+    embedder = FakeEmbedder({"user loves VS Code": same, "the user loves VS Code": same})
     manager, db, _ = await _make_manager(tmp_path, embedder)
     try:
-        first, merged_first = await manager.remember(
-            _candidate("user loves VS Code", 5)
-        )
-        second, merged_second = await manager.remember(
-            _candidate("the user loves VS Code", 8)
-        )
+        first, merged_first = await manager.remember(_candidate("user loves VS Code", 5))
+        second, merged_second = await manager.remember(_candidate("the user loves VS Code", 8))
         assert merged_first is False and merged_second is True
         assert second is not None and second.id == first.id  # type: ignore[union-attr]
         repo = MemoryRepository(db)
@@ -152,9 +140,7 @@ async def test_retrieve_ranks_relevant_first_and_bumps_access(tmp_path: Path) ->
 async def test_maintenance_archives_stale_low_importance(tmp_path: Path) -> None:
     manager, db, vector = await _make_manager(tmp_path, FakeEmbedder())
     try:
-        stale, _ = await manager.remember(
-            _candidate("mentioned rain once", 1, MemoryType.EPISODIC)
-        )
+        stale, _ = await manager.remember(_candidate("mentioned rain once", 1, MemoryType.EPISODIC))
         keep, _ = await manager.remember(
             _candidate("user's company is their livelihood", 9, MemoryType.SEMANTIC)
         )
@@ -190,9 +176,7 @@ async def test_consolidation_compresses_episodic_cluster(tmp_path: Path) -> None
     )
     contents = ["picked dark theme", "chose dark mode again", "asked for dark UI"]
     consolidator = Consolidator(
-        FakeRouter(
-            ['{"summary": "user consistently prefers dark themes", "importance": 7}']
-        )
+        FakeRouter(['{"summary": "user consistently prefers dark themes", "importance": 7}'])
     )
     manager, db, _ = await _make_manager(tmp_path, embedder, consolidator=consolidator)
     try:
@@ -212,9 +196,7 @@ async def test_consolidation_compresses_episodic_cluster(tmp_path: Path) -> None
 
 async def test_post_turn_persists_messages_and_extracts(tmp_path: Path) -> None:
     extractor = StubExtractor([_candidate("user prefers concise answers", 6)])
-    manager, db, vector = await _make_manager(
-        tmp_path, FakeEmbedder(), extractor=extractor
-    )
+    manager, db, vector = await _make_manager(tmp_path, FakeEmbedder(), extractor=extractor)
     try:
         manager.schedule_post_turn(
             "keep it short",

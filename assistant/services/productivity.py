@@ -68,22 +68,16 @@ class ProductivityService:
 
     # -- reminder / timer callbacks -------------------------------------------
 
-    def _make_reminder_job(
-        self, reminder_id: int, text: str
-    ) -> Callable[[], Awaitable[None]]:
+    def _make_reminder_job(self, reminder_id: int, text: str) -> Callable[[], Awaitable[None]]:
         async def job() -> None:
             await self._reminders.mark_fired(reminder_id)
             await self._notify("Reminder", text)
-            await self._bus.publish(
-                ReminderFiredEvent(source="productivity", text=text)
-            )
+            await self._bus.publish(ReminderFiredEvent(source="productivity", text=text))
             logger.info("Reminder fired: {}", text)
 
         return job
 
-    def _make_timer_job(
-        self, timer_id: str, label: str
-    ) -> Callable[[], Awaitable[None]]:
+    def _make_timer_job(self, timer_id: str, label: str) -> Callable[[], Awaitable[None]]:
         async def job() -> None:
             self._timers.pop(timer_id, None)
             await self._notify("Timer", f"{label} finished")
@@ -225,16 +219,12 @@ class ProductivityService:
         async def cancel(reminder_id: int) -> str:
             self._scheduler.cancel(f"reminder-{reminder_id}")
             ok = await self._reminders.delete(reminder_id)
-            return (
-                f"Cancelled reminder #{reminder_id}."
-                if ok
-                else f"No reminder #{reminder_id}."
-            )
+            return f"Cancelled reminder #{reminder_id}." if ok else f"No reminder #{reminder_id}."
 
         _reg(
             registry,
             "reminder.set",
-            "Set a reminder (in_minutes for relative, or ISO " "'at' for absolute).",
+            "Set a reminder (in_minutes for relative, or ISO 'at' for absolute).",
             set_reminder,
             LOW,
             {"text": "string", "in_minutes": "number", "at": "string"},
@@ -309,9 +299,7 @@ def _resolve_due(in_minutes: float | None, at: str | None) -> datetime | None:
     return None
 
 
-def _reg(
-    registry, name, description, handler, tier, props, required
-):
+def _reg(registry, name, description, handler, tier, props, required):
     registry.register(
         ToolSpec(
             name=name,

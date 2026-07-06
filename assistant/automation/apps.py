@@ -18,9 +18,7 @@ def _looks_like_target(name: str) -> bool:
 def register_app_tools(registry: ToolRegistry) -> None:
     def _open(target: str) -> str:
         if _looks_like_target(target):
-            expanded = (
-                target if target.startswith("http") else str(Path(target).expanduser())
-            )
+            expanded = target if target.startswith("http") else str(Path(target).expanduser())
             os.startfile(expanded)
             return f"Opened: {expanded}"
         # Resolve app names (notepad, chrome, code, ...) via the shell resolver.

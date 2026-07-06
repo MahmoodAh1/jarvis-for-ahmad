@@ -67,9 +67,7 @@ def register_input_tools(registry: ToolRegistry) -> None:
         press_keys,
     )
 
-    async def click_mouse(
-        button: str = "left", x: int | None = None, y: int | None = None
-    ) -> str:
+    async def click_mouse(button: str = "left", x: int | None = None, y: int | None = None) -> str:
         if button not in _VALID_BUTTONS:
             return f"Invalid button {button!r}; use one of {sorted(_VALID_BUTTONS)}."
 

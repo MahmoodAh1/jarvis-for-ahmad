@@ -80,12 +80,8 @@ class NoteRepository:
 
     async def list(self, limit: int = 50) -> list[Note]:
         async with self._db.session() as session:
-            result = await session.execute(
-                select(NoteRow).order_by(NoteRow.id.desc()).limit(limit)
-            )
-            return [
-                Note(r.id, r.content, from_db(r.created_at)) for r in result.scalars()
-            ]
+            result = await session.execute(select(NoteRow).order_by(NoteRow.id.desc()).limit(limit))
+            return [Note(r.id, r.content, from_db(r.created_at)) for r in result.scalars()]
 
     async def search(self, term: str) -> list[Note]:
         async with self._db.session() as session:
@@ -94,9 +90,7 @@ class NoteRepository:
                 .where(NoteRow.content.ilike(f"%{term}%"))
                 .order_by(NoteRow.id.desc())
             )
-            return [
-                Note(r.id, r.content, from_db(r.created_at)) for r in result.scalars()
-            ]
+            return [Note(r.id, r.content, from_db(r.created_at)) for r in result.scalars()]
 
     async def delete(self, note_id: int) -> bool:
         async with self._db.session() as session, session.begin():
@@ -130,9 +124,7 @@ class ReminderRepository:
     async def mark_fired(self, reminder_id: int) -> None:
         async with self._db.session() as session, session.begin():
             await session.execute(
-                update(ReminderRow)
-                .where(ReminderRow.id == reminder_id)
-                .values(fired=True)
+                update(ReminderRow).where(ReminderRow.id == reminder_id).values(fired=True)
             )
 
     async def delete(self, reminder_id: int) -> bool:

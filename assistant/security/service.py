@@ -69,9 +69,7 @@ class SecurityService:
         )
         if approved:
             return Verdict(allowed=True)
-        return Verdict(
-            allowed=False, reason="the user declined the confirmation prompt"
-        )
+        return Verdict(allowed=False, reason="the user declined the confirmation prompt")
 
     async def audit_tool_result(
         self, call: ToolCall, result: ToolResult, correlation_id: UUID | None

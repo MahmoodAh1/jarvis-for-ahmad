@@ -49,9 +49,7 @@ class _StdinReader:
     def _pump(self) -> None:
         while True:
             line = sys.stdin.readline()
-            self._loop.call_soon_threadsafe(
-                self._queue.put_nowait, line if line else None
-            )
+            self._loop.call_soon_threadsafe(self._queue.put_nowait, line if line else None)
             if not line:  # EOF
                 return
 
@@ -145,9 +143,7 @@ class TerminalChat:
             console.print("  no plugins discovered")
             return
         for plugin in statuses:
-            colour = {"running": "green", "failed": "red"}.get(
-                plugin.state.value, "yellow"
-            )
+            colour = {"running": "green", "failed": "red"}.get(plugin.state.value, "yellow")
             detail = f" — {plugin.detail}" if plugin.detail else ""
             console.print(
                 f"  [{colour}]{plugin.state.value:<10}[/{colour}] "
@@ -173,8 +169,7 @@ class TerminalChat:
             return
         for record in records:
             console.print(
-                f"  [dim]{record.type.value:<10} imp {record.importance:>2}[/dim] "
-                f"{record.content}",
+                f"  [dim]{record.type.value:<10} imp {record.importance:>2}[/dim] {record.content}",
                 highlight=False,
             )
 

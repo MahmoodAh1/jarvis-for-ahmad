@@ -46,9 +46,7 @@ def test_recency_halves_at_half_life() -> None:
 def test_semantic_decays_slower_than_episodic() -> None:
     episodic = _record(MemoryType.EPISODIC, days_since_access=30)
     semantic = _record(MemoryType.SEMANTIC, days_since_access=30)
-    assert recency_score(semantic, NOW, HALF_LIVES) > recency_score(
-        episodic, NOW, HALF_LIVES
-    )
+    assert recency_score(semantic, NOW, HALF_LIVES) > recency_score(episodic, NOW, HALF_LIVES)
 
 
 def test_profile_never_decays() -> None:
@@ -74,10 +72,6 @@ def test_combined_score_prefers_similar_important_recent() -> None:
 
 
 def test_similarity_dominates_per_weights() -> None:
-    similar_trivial = combined_score(
-        0.95, _record(importance=1), NOW, WEIGHTS, HALF_LIVES
-    )
-    dissimilar_vital = combined_score(
-        0.1, _record(importance=10), NOW, WEIGHTS, HALF_LIVES
-    )
+    similar_trivial = combined_score(0.95, _record(importance=1), NOW, WEIGHTS, HALF_LIVES)
+    dissimilar_vital = combined_score(0.1, _record(importance=10), NOW, WEIGHTS, HALF_LIVES)
     assert similar_trivial > dissimilar_vital

@@ -37,12 +37,8 @@ def asyncio_exception_handler(loop: Any, context: dict[str, Any]) -> None:
     """For ``loop.set_exception_handler`` — installed by the kernel milestone."""
     exc = context.get("exception")
     if isinstance(exc, BaseException):
-        report = _write_report(
-            type(exc), exc, exc.__traceback__, context="asyncio task"
-        )
-        logger.opt(exception=exc).critical(
-            "Unhandled asyncio exception — report: {}", report
-        )
+        report = _write_report(type(exc), exc, exc.__traceback__, context="asyncio task")
+        logger.opt(exception=exc).critical("Unhandled asyncio exception — report: {}", report)
     else:
         logger.critical("Unhandled asyncio error: {}", context.get("message", context))
 

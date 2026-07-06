@@ -38,9 +38,7 @@ class SecretVault:
     def set(self, name: str, value: str) -> None:
         keyring = self._backend()
         if keyring is None:
-            raise JarvisError(
-                "no keyring backend available; keep the secret in .env instead"
-            )
+            raise JarvisError("no keyring backend available; keep the secret in .env instead")
         keyring.set_password(SERVICE_NAME, name, value)
         logger.info("Secret {!r} stored in the system credential vault", name)
 
@@ -75,9 +73,7 @@ class SecretVault:
 
                 self._keyring = keyring
             except Exception as exc:
-                logger.warning(
-                    "keyring unavailable ({}); secrets fall back to environment", exc
-                )
+                logger.warning("keyring unavailable ({}); secrets fall back to environment", exc)
                 self._keyring_unavailable = True
                 return None
         return self._keyring

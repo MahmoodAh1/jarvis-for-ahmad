@@ -40,9 +40,7 @@ def _load_plugin_class(module_path: Path, module_name: str) -> type[BasePlugin]:
     if plugin_cls is None or not (
         isinstance(plugin_cls, type) and issubclass(plugin_cls, BasePlugin)
     ):
-        raise PluginError(
-            f"{module_path} must expose a 'Plugin' class subclassing BasePlugin"
-        )
+        raise PluginError(f"{module_path} must expose a 'Plugin' class subclassing BasePlugin")
     return plugin_cls
 
 
@@ -58,14 +56,10 @@ def discover_local(plugins_dir: Path) -> list[DiscoveredPlugin]:
         try:
             manifest = load_manifest(manifest_path)
 
-            def factory(
-                mp: Path = module_path, name: str = manifest.name
-            ) -> BasePlugin:
+            def factory(mp: Path = module_path, name: str = manifest.name) -> BasePlugin:
                 return _load_plugin_class(mp, f"jarvis_plugin_{name}")()
 
-            found.append(
-                DiscoveredPlugin(manifest, factory, source=f"local:{child.name}")
-            )
+            found.append(DiscoveredPlugin(manifest, factory, source=f"local:{child.name}"))
         except PluginError as exc:
             logger.warning("Skipping plugin folder {}: {}", child.name, exc)
     return found
@@ -78,16 +72,10 @@ def discover_entrypoints() -> list[DiscoveredPlugin]:
     for entry in entry_points(group=ENTRY_POINT_GROUP):
         try:
             plugin_cls = entry.load()
-            if not (
-                isinstance(plugin_cls, type) and issubclass(plugin_cls, BasePlugin)
-            ):
+            if not (isinstance(plugin_cls, type) and issubclass(plugin_cls, BasePlugin)):
                 raise PluginError(f"entry point {entry.name} is not a BasePlugin")
             manifest = plugin_cls.manifest  # type: ignore[attr-defined]
-            found.append(
-                DiscoveredPlugin(
-                    manifest, plugin_cls, source=f"entrypoint:{entry.name}"
-                )
-            )
+            found.append(DiscoveredPlugin(manifest, plugin_cls, source=f"entrypoint:{entry.name}"))
         except Exception as exc:
             logger.warning("Skipping entry-point plugin {}: {}", entry.name, exc)
     return found

@@ -37,9 +37,7 @@ class APScheduler:
         if self._scheduler.running:
             self._scheduler.shutdown(wait=False)
 
-    def schedule_at(
-        self, job_id: str, when: datetime, func: Callable[[], Awaitable[None]]
-    ) -> None:
+    def schedule_at(self, job_id: str, when: datetime, func: Callable[[], Awaitable[None]]) -> None:
         # A job in the past runs almost immediately (misfire_grace_time keeps
         # reminders that came due while the assistant was off from being lost).
         run_date = max(when.astimezone(UTC), datetime.now(UTC) + timedelta(seconds=1))

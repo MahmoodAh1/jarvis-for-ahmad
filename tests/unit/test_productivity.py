@@ -65,9 +65,7 @@ async def db(tmp_path: Path) -> AsyncIterator[Database]:
     await database.dispose()
 
 
-async def _svc(
-    db, bus, scheduler, notifier
-) -> tuple[ProductivityService, ToolRegistry]:
+async def _svc(db, bus, scheduler, notifier) -> tuple[ProductivityService, ToolRegistry]:
     registry = ToolRegistry()
     service = ProductivityService(db, bus, registry, notifier, scheduler=scheduler)
     await service.start()
@@ -75,9 +73,7 @@ async def _svc(
 
 
 async def _call(registry: ToolRegistry, name: str, **args: object) -> str:
-    result = await registry.execute(
-        ToolCall(id="c", name=name, arguments=args), timeout_s=5
-    )
+    result = await registry.execute(ToolCall(id="c", name=name, arguments=args), timeout_s=5)
     return result.content
 
 
@@ -117,9 +113,7 @@ async def test_reminder_fires_and_notifies(db: Database, bus: EventBus) -> None:
 
     await scheduler.fire("reminder-1")
     assert notifier.shown == [("Reminder", "stretch")]
-    assert "No pending reminders" in await _call(
-        registry, "reminder.list"
-    )  # marked fired
+    assert "No pending reminders" in await _call(registry, "reminder.list")  # marked fired
 
     for _ in range(20):
         import asyncio
@@ -142,18 +136,14 @@ async def test_reminder_cancel(db: Database, bus: EventBus) -> None:
     assert "No pending reminders" in await _call(registry, "reminder.list")
 
 
-async def test_pending_reminders_rescheduled_on_start(
-    db: Database, bus: EventBus
-) -> None:
+async def test_pending_reminders_rescheduled_on_start(db: Database, bus: EventBus) -> None:
     # First service instance creates a reminder, then "restarts".
     scheduler1 = FakeScheduler()
     _svc1, registry1 = await _svc(db, bus, scheduler1, FakeNotifier())
     await _call(registry1, "reminder.set", text="persisted", in_minutes=30)
 
     scheduler2 = FakeScheduler()
-    service2 = ProductivityService(
-        db, bus, ToolRegistry(), FakeNotifier(), scheduler=scheduler2
-    )
+    service2 = ProductivityService(db, bus, ToolRegistry(), FakeNotifier(), scheduler=scheduler2)
     await service2.start()
     assert "reminder-1" in scheduler2.job_ids()  # reloaded from SQLite
 

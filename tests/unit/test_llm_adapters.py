@@ -17,9 +17,7 @@ def _conversation_with_tools() -> list[ChatMessage]:
         ChatMessage(
             role=Role.ASSISTANT,
             tool_calls=[
-                ToolCall(
-                    id="tc1", name="files.move", arguments={"src": "a", "dst": "b"}
-                ),
+                ToolCall(id="tc1", name="files.move", arguments={"src": "a", "dst": "b"}),
                 ToolCall(id="tc2", name="files.list", arguments={}),
             ],
         ),
@@ -125,9 +123,7 @@ def test_gemini_contents_translation_resolves_tool_names_from_history() -> None:
     # system is skipped: [user, model(function_calls), user(fr), user(fr)]
     assert contents[0].role == "user"
     assert contents[1].role == "model"
-    function_call = (
-        contents[1].parts[1].function_call
-    )  # parts[0] would be text if present
+    function_call = contents[1].parts[1].function_call  # parts[0] would be text if present
     assert function_call is not None
 
     first_response = contents[2].parts[0].function_response

@@ -10,9 +10,7 @@ from assistant.tools.registry import ToolRegistry
 _TOP_DEFAULT = 12
 
 
-def register_process_tools(
-    registry: ToolRegistry, settings: AutomationSettings
-) -> None:
+def register_process_tools(registry: ToolRegistry, settings: AutomationSettings) -> None:
     import psutil
 
     def _list(limit: int) -> str:
@@ -24,9 +22,7 @@ def register_process_tools(
             except (psutil.NoSuchProcess, psutil.AccessDenied):
                 continue
         procs.sort(reverse=True)
-        lines = [
-            f"{pid:>7}  {mem:>8.1f} MB  {name}" for mem, pid, name in procs[:limit]
-        ]
+        lines = [f"{pid:>7}  {mem:>8.1f} MB  {name}" for mem, pid, name in procs[:limit]]
         return "PID       MEMORY  NAME\n" + "\n".join(lines)
 
     async def list_processes(limit: int = _TOP_DEFAULT) -> str:
@@ -55,20 +51,15 @@ def register_process_tools(
                 matches = (
                     proc.info["pid"] == int(identifier)
                     if by_pid
-                    else name.lower()
-                    in {identifier.lower(), f"{identifier.lower()}.exe"}
+                    else name.lower() in {identifier.lower(), f"{identifier.lower()}.exe"}
                 )
                 if matches:
                     proc.terminate()
                     killed.append(f"{name} (pid {proc.info['pid']})")
             except (psutil.NoSuchProcess, psutil.AccessDenied) as exc:
-                killed.append(
-                    f"could not kill pid {proc.info.get('pid')}: {type(exc).__name__}"
-                )
+                killed.append(f"could not kill pid {proc.info.get('pid')}: {type(exc).__name__}")
         return (
-            "Terminated: " + ", ".join(killed)
-            if killed
-            else f"No process matched {identifier!r}."
+            "Terminated: " + ", ".join(killed) if killed else f"No process matched {identifier!r}."
         )
 
     async def kill_process(identifier: str) -> str:

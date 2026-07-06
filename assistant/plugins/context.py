@@ -65,17 +65,14 @@ class PluginContext:
         # makes their origin obvious to the model and in the audit log.
         if not spec.name.startswith(f"{self._name}."):
             raise PluginError(
-                f"plugin {self._name!r} tool {spec.name!r} must be named "
-                f"'{self._name}.<something>'"
+                f"plugin {self._name!r} tool {spec.name!r} must be named '{self._name}.<something>'"
             )
         self._tools.register(spec, handler)
         self._registered_tools.append(spec.name)
 
     # -- scoped bus -----------------------------------------------------------
 
-    def subscribe(
-        self, sub_pattern: str, handler: Callable[[Event], Awaitable[None]]
-    ) -> None:
+    def subscribe(self, sub_pattern: str, handler: Callable[[Event], Awaitable[None]]) -> None:
         self._subscriptions.append(
             self._bus.subscribe(sub_pattern, handler, name=f"plugin:{self._name}")
         )

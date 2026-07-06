@@ -48,9 +48,7 @@ class OpenWakeWordDetector:
                 wanted.append(key)
         if not wanted:
             wanted = ["hey_jarvis"]
-            logger.warning(
-                "No configured wake words matched; defaulting to 'hey_jarvis'"
-            )
+            logger.warning("No configured wake words matched; defaulting to 'hey_jarvis'")
         download_models(wanted)
         logger.info("Wake-word models loaded: {}", ", ".join(wanted))
         return Model(wakeword_models=wanted, inference_framework="onnx")

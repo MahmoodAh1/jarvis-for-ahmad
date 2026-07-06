@@ -43,9 +43,7 @@ class VectorStore:
             client = chromadb.EphemeralClient(settings=settings)
         else:
             self._persist_dir.mkdir(parents=True, exist_ok=True)
-            client = chromadb.PersistentClient(
-                path=str(self._persist_dir), settings=settings
-            )
+            client = chromadb.PersistentClient(path=str(self._persist_dir), settings=settings)
         return client.get_or_create_collection(
             self._collection_name, metadata={"hnsw:space": "cosine"}
         )
@@ -87,13 +85,9 @@ class VectorStore:
             for item_id, distance in zip(ids, distances, strict=True)
         ]
 
-    async def get_all(
-        self, where: dict[str, Any] | None = None
-    ) -> list[tuple[str, list[float]]]:
+    async def get_all(self, where: dict[str, Any] | None = None) -> list[tuple[str, list[float]]]:
         """All (id, embedding) pairs, optionally filtered — used by consolidation."""
-        result = await asyncio.to_thread(
-            self._collection.get, where=where, include=["embeddings"]
-        )
+        result = await asyncio.to_thread(self._collection.get, where=where, include=["embeddings"])
         embeddings = result["embeddings"]
         if embeddings is None:
             return []

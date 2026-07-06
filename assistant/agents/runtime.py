@@ -61,9 +61,7 @@ class AgentRuntime:
             )
         except Exception as exc:
             logger.exception("Agent {} crashed", agent.name)
-            result = AgentResult(
-                agent.name, False, f"(agent error: {exc})", 0, TokenUsage()
-            )
+            result = AgentResult(agent.name, False, f"(agent error: {exc})", 0, TokenUsage())
         finally:
             self._active.discard(agent.name)
 

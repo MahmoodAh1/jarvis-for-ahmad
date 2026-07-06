@@ -35,9 +35,7 @@ class ToolSpec(BaseModel):
     @classmethod
     def _name_shape(cls, value: str) -> str:
         if not TOOL_NAME_PATTERN.match(value):
-            raise ValueError(
-                f"invalid tool name {value!r}: lowercase dotted segments only"
-            )
+            raise ValueError(f"invalid tool name {value!r}: lowercase dotted segments only")
         return value
 
     @model_validator(mode="after")

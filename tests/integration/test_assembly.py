@@ -71,6 +71,4 @@ def test_high_tier_tools_all_require_confirmation(settings: AppSettings) -> None
     assembly = _build_assembly(settings)
     for spec in assembly.tools.specs():
         if spec.tier is PermissionTier.HIGH:
-            assert (
-                spec.requires_confirmation
-            ), f"{spec.name} is HIGH without confirmation"
+            assert spec.requires_confirmation, f"{spec.name} is HIGH without confirmation"

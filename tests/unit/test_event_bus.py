@@ -213,9 +213,7 @@ async def test_error_in_error_handler_does_not_loop(bus: EventBus) -> None:
 
 async def test_request_response(bus: EventBus) -> None:
     async def responder(event: Event) -> None:
-        await bus.publish(
-            Event(topic="test.reply", source="responder", correlation_id=event.id)
-        )
+        await bus.publish(Event(topic="test.reply", source="responder", correlation_id=event.id))
 
     bus.subscribe("test.request", responder)
     reply = await bus.request(_event("test.request"), timeout=1.0)

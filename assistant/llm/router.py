@@ -53,9 +53,7 @@ class ModelRouter:
             f"role {role!r}: all candidates failed — " + " | ".join(failures)
         )
 
-    async def stream(
-        self, role: RoleName, request: LLMRequest
-    ) -> AsyncIterator[StreamChunk]:
+    async def stream(self, role: RoleName, request: LLMRequest) -> AsyncIterator[StreamChunk]:
         failures: list[str] = []
         for provider_name, model in self._candidates(role):
             started = False
@@ -72,9 +70,7 @@ class ModelRouter:
                     # Output already reached the caller; a silent provider
                     # switch here would splice two answers together.
                     raise
-                logger.warning(
-                    "LLM {}/{} failed to start: {}", provider_name, model, exc
-                )
+                logger.warning("LLM {}/{} failed to start: {}", provider_name, model, exc)
                 failures.append(f"{provider_name}/{model}: {exc}")
         raise AllProvidersFailedError(
             f"role {role!r}: all candidates failed — " + " | ".join(failures)

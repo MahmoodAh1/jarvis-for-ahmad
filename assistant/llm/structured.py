@@ -40,8 +40,7 @@ async def generate_structured[T: BaseModel](
     """Run the role's model and return a validated ``schema`` instance."""
     instruction = (
         "Respond with a single JSON object that validates against this JSON Schema. "
-        "No prose, no code fences, no explanations.\n"
-        + json.dumps(schema.model_json_schema())
+        "No prose, no code fences, no explanations.\n" + json.dumps(schema.model_json_schema())
     )
     conversation = [*messages, ChatMessage(role=Role.SYSTEM, content=instruction)]
 

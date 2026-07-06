@@ -90,27 +90,19 @@ class BaseAgent(ABC):
             messages.append(response.message)
 
             if not response.message.tool_calls:
-                return AgentResult(
-                    self.name, True, response.message.content or "", step + 1, usage
-                )
+                return AgentResult(self.name, True, response.message.content or "", step + 1, usage)
             if over_budget:
                 logger.warning("Agent {} exceeded its cost budget", self.name)
 
             for call in response.message.tool_calls:
                 result = await self._executor.run(call, correlation_id)
                 messages.append(
-                    ChatMessage(
-                        role=Role.TOOL, content=result.content, tool_call_id=call.id
-                    )
+                    ChatMessage(role=Role.TOOL, content=result.content, tool_call_id=call.id)
                 )
 
         # Budget exhausted without a final text answer.
         last = next(
-            (
-                m.content
-                for m in reversed(messages)
-                if m.role is Role.ASSISTANT and m.content
-            ),
+            (m.content for m in reversed(messages) if m.role is Role.ASSISTANT and m.content),
             "",
         )
         return AgentResult(

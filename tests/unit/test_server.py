@@ -78,9 +78,7 @@ async def test_rest_endpoints(app_client) -> None:
 
 async def test_upload(app_client, tmp_path: Path) -> None:
     client, _ = app_client
-    resp = client.post(
-        "/api/upload", files={"file": ("note.txt", b"hello", "text/plain")}
-    )
+    resp = client.post("/api/upload", files={"file": ("note.txt", b"hello", "text/plain")})
     body = resp.json()
     assert body["size"] == 5
     assert body["name"] == "note.txt"

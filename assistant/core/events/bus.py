@@ -61,9 +61,7 @@ class _PriorityChannel:
     def __init__(self, maxsize: int, overflow: Overflow) -> None:
         self._maxsize = maxsize
         self._overflow = overflow
-        self._high: deque[Event] = (
-            deque()
-        )  # unbounded: HIGH events are rare and critical
+        self._high: deque[Event] = deque()  # unbounded: HIGH events are rare and critical
         self._normal: deque[Event] = deque()
         self._ready = asyncio.Event()
         self._space = asyncio.Event()
@@ -104,9 +102,7 @@ class _PriorityChannel:
 class Subscription:
     """Handle returned by ``subscribe()``; pass to ``unsubscribe()``."""
 
-    def __init__(
-        self, pattern: str, handler: Handler, name: str, channel: _PriorityChannel
-    ):
+    def __init__(self, pattern: str, handler: Handler, name: str, channel: _PriorityChannel):
         self.pattern = pattern
         self.handler = handler
         self.name = name
@@ -147,9 +143,7 @@ class EventBus:
         subscription = Subscription(
             pattern, handler, sub_name, _PriorityChannel(queue_size, overflow)
         )
-        subscription.task = spawn(
-            self._drain(subscription), name=f"bus-drain:{sub_name}"
-        )
+        subscription.task = spawn(self._drain(subscription), name=f"bus-drain:{sub_name}")
         self._subscriptions.append(subscription)
         return subscription
 
@@ -173,9 +167,7 @@ class EventBus:
             try:
                 await middleware.on_publish(event)
             except Exception:
-                logger.exception(
-                    "Bus middleware {!r} failed", type(middleware).__name__
-                )
+                logger.exception("Bus middleware {!r} failed", type(middleware).__name__)
 
         if event.correlation_id is not None:
             future = self._pending.pop(event.correlation_id, None)
@@ -201,9 +193,7 @@ class EventBus:
             await self.publish(event)
             return await asyncio.wait_for(future, timeout)
         except TimeoutError:
-            raise RequestTimeoutError(
-                f"no reply to {event.topic!r} within {timeout}s"
-            ) from None
+            raise RequestTimeoutError(f"no reply to {event.topic!r} within {timeout}s") from None
         finally:
             self._pending.pop(event.id, None)
 
@@ -227,9 +217,7 @@ class EventBus:
         dropped = await subscription.channel.put(event)
         if dropped:
             self._stats.dropped += 1
-            logger.debug(
-                "Dropped oldest queued event for subscriber {!r}", subscription.name
-            )
+            logger.debug("Dropped oldest queued event for subscriber {!r}", subscription.name)
 
     async def _drain(self, subscription: Subscription) -> None:
         while True:

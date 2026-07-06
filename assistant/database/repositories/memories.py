@@ -56,9 +56,7 @@ class MemoryRepository:
         if not memory_ids:
             return []
         async with self._db.session() as session:
-            result = await session.execute(
-                select(MemoryRow).where(MemoryRow.id.in_(memory_ids))
-            )
+            result = await session.execute(select(MemoryRow).where(MemoryRow.id.in_(memory_ids)))
             return [_to_record(row) for row in result.scalars()]
 
     async def active(self, type_: MemoryType | None = None) -> list[MemoryRecord]:
@@ -111,7 +109,5 @@ class MemoryRepository:
             return
         async with self._db.session() as session, session.begin():
             await session.execute(
-                update(MemoryRow)
-                .where(MemoryRow.id.in_(memory_ids))
-                .values(status=status.value)
+                update(MemoryRow).where(MemoryRow.id.in_(memory_ids)).values(status=status.value)
             )

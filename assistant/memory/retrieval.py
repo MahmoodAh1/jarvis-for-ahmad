@@ -25,9 +25,7 @@ def half_life_days(memory_type: MemoryType, half_lives: DecayHalfLives) -> float
     }[memory_type]
 
 
-def recency_score(
-    record: MemoryRecord, now: datetime, half_lives: DecayHalfLives
-) -> float:
+def recency_score(record: MemoryRecord, now: datetime, half_lives: DecayHalfLives) -> float:
     half_life = half_life_days(record.type, half_lives)
     if half_life is None:
         return 1.0
@@ -35,9 +33,7 @@ def recency_score(
     return 0.5 ** (age_days / half_life)
 
 
-def effective_importance(
-    record: MemoryRecord, now: datetime, half_lives: DecayHalfLives
-) -> float:
+def effective_importance(record: MemoryRecord, now: datetime, half_lives: DecayHalfLives) -> float:
     """Importance discounted by staleness; drives archival, not retrieval."""
     return record.importance * recency_score(record, now, half_lives)
 

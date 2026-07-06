@@ -50,9 +50,7 @@ def to_gemini_contents(messages: list[ChatMessage]) -> list[gtypes.Content]:
                         )
                     )
                 )
-            contents.append(
-                gtypes.Content(role="model", parts=parts or [gtypes.Part(text="")])
-            )
+            contents.append(gtypes.Content(role="model", parts=parts or [gtypes.Part(text="")]))
         elif message.role is Role.TOOL:
             name = id_to_name.get(message.tool_call_id or "", "unknown_tool")
             contents.append(
@@ -85,8 +83,7 @@ def _to_gemini_tools(tools: list[ToolSpec]) -> list[gtypes.Tool]:
         gtypes.FunctionDeclaration(
             name=wire_tool_name(tool.name),
             description=tool.description,
-            parameters_json_schema=tool.parameters_schema
-            or {"type": "object", "properties": {}},
+            parameters_json_schema=tool.parameters_schema or {"type": "object", "properties": {}},
         )
         for tool in tools
     ]
@@ -95,9 +92,7 @@ def _to_gemini_tools(tools: list[ToolSpec]) -> list[gtypes.Tool]:
 
 class GeminiProvider(LLMProvider):
     def __init__(self, name: str, *, api_key: str, timeout_s: float):
-        super().__init__(
-            name, ProviderCapabilities(tools=True, vision=True, json_mode=True)
-        )
+        super().__init__(name, ProviderCapabilities(tools=True, vision=True, json_mode=True))
         self._client = genai.Client(
             api_key=api_key,
             http_options=gtypes.HttpOptions(timeout=int(timeout_s * 1000)),
@@ -114,9 +109,7 @@ class GeminiProvider(LLMProvider):
             raise ProviderError(f"{self.name}: {exc}") from exc
         return self._to_response(response, model)
 
-    async def stream(
-        self, request: LLMRequest, *, model: str
-    ) -> AsyncIterator[StreamChunk]:
+    async def stream(self, request: LLMRequest, *, model: str) -> AsyncIterator[StreamChunk]:
         text = ""
         tool_calls: list[ToolCall] = []
         usage = TokenUsage()
@@ -163,9 +156,7 @@ class GeminiProvider(LLMProvider):
         )
 
     def _config(self, request: LLMRequest) -> gtypes.GenerateContentConfig:
-        system_parts = [
-            m.content for m in request.messages if m.role is Role.SYSTEM and m.content
-        ]
+        system_parts = [m.content for m in request.messages if m.role is Role.SYSTEM and m.content]
         config = gtypes.GenerateContentConfig(
             max_output_tokens=request.max_tokens,
             system_instruction="\n\n".join(system_parts) or None,
@@ -191,9 +182,7 @@ class GeminiProvider(LLMProvider):
                 elif part.function_call is not None:
                     tool_calls.append(_to_tool_call(part.function_call))
         finish = (
-            FinishReason.TOOL_CALLS
-            if tool_calls
-            else _map_finish(str(candidate.finish_reason))
+            FinishReason.TOOL_CALLS if tool_calls else _map_finish(str(candidate.finish_reason))
         )
         usage = TokenUsage()
         if response.usage_metadata is not None:

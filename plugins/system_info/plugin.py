@@ -14,18 +14,14 @@ def _format_report() -> str:
     import psutil
 
     lines: list[str] = []
-    lines.append(
-        f"CPU: {psutil.cpu_percent(interval=0.2):.0f}% across {psutil.cpu_count()} cores"
-    )
+    lines.append(f"CPU: {psutil.cpu_percent(interval=0.2):.0f}% across {psutil.cpu_count()} cores")
     mem = psutil.virtual_memory()
     lines.append(
-        f"Memory: {mem.percent:.0f}% used "
-        f"({mem.used / 1e9:.1f} / {mem.total / 1e9:.1f} GB)"
+        f"Memory: {mem.percent:.0f}% used ({mem.used / 1e9:.1f} / {mem.total / 1e9:.1f} GB)"
     )
     disk = psutil.disk_usage("/")
     lines.append(
-        f"Disk (/): {disk.percent:.0f}% used "
-        f"({disk.used / 1e9:.0f} / {disk.total / 1e9:.0f} GB)"
+        f"Disk (/): {disk.percent:.0f}% used ({disk.used / 1e9:.0f} / {disk.total / 1e9:.0f} GB)"
     )
     battery = psutil.sensors_battery()
     if battery is not None:

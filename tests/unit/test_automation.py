@@ -31,9 +31,7 @@ def _policy() -> SecurityPolicy:
 
 
 async def _run(registry: ToolRegistry, name: str, **arguments: object) -> str:
-    result = await registry.execute(
-        ToolCall(id="c", name=name, arguments=arguments), timeout_s=15
-    )
+    result = await registry.execute(ToolCall(id="c", name=name, arguments=arguments), timeout_s=15)
     return result.content
 
 
@@ -73,9 +71,7 @@ def test_every_high_tier_tool_requires_confirmation() -> None:
     register_automation_tools(registry, _policy(), AutomationSettings())
     for spec in registry.specs():
         if spec.tier is PermissionTier.HIGH:
-            assert (
-                spec.requires_confirmation
-            ), f"{spec.name} is HIGH but skips confirmation"
+            assert spec.requires_confirmation, f"{spec.name} is HIGH but skips confirmation"
 
 
 def test_disabled_automation_registers_nothing() -> None:
@@ -103,9 +99,7 @@ async def test_file_ops_roundtrip(tmp_path: Path) -> None:
     assert "Created folder" in folder_msg
 
     copied = tmp_path / "sub" / "note-copy.txt"
-    assert "Copied" in await _run(
-        registry, "files.copy", source=str(src), destination=str(copied)
-    )
+    assert "Copied" in await _run(registry, "files.copy", source=str(src), destination=str(copied))
     assert copied.read_text(encoding="utf-8") == "hello"
 
     renamed = tmp_path / "sub" / "renamed.txt"
@@ -114,9 +108,7 @@ async def test_file_ops_roundtrip(tmp_path: Path) -> None:
     )
     assert renamed.exists() and not copied.exists()
 
-    found = await _run(
-        registry, "files.search", query="renamed", directory=str(tmp_path)
-    )
+    found = await _run(registry, "files.search", query="renamed", directory=str(tmp_path))
     assert "renamed.txt" in found
 
 
@@ -125,9 +117,7 @@ async def test_move_into_protected_path_refused(tmp_path: Path) -> None:
     register_file_tools(registry, _policy())
     src = tmp_path / "f.txt"
     src.write_text("x", encoding="utf-8")
-    msg = await _run(
-        registry, "files.move", source=str(src), destination="C:/Windows/f.txt"
-    )
+    msg = await _run(registry, "files.move", source=str(src), destination="C:/Windows/f.txt")
     assert "protected" in msg.lower()
     assert src.exists()  # untouched
 
@@ -138,10 +128,7 @@ async def test_delete_refuses_missing_and_protected(tmp_path: Path) -> None:
     assert "Does not exist" in await _run(
         registry, "files.delete", path=str(tmp_path / "ghost.txt")
     )
-    assert (
-        "protected"
-        in (await _run(registry, "files.delete", path="C:/Windows/System32")).lower()
-    )
+    assert "protected" in (await _run(registry, "files.delete", path="C:/Windows/System32")).lower()
 
 
 async def test_copy_refuses_existing_destination(tmp_path: Path) -> None:
@@ -166,9 +153,7 @@ async def test_shell_refuses_blocked_command() -> None:
     assert "format" in msg
 
 
-@pytest.mark.skipif(
-    __import__("sys").platform != "win32", reason="PowerShell only on Windows"
-)
+@pytest.mark.skipif(__import__("sys").platform != "win32", reason="PowerShell only on Windows")
 async def test_shell_runs_allowed_command() -> None:
     registry = ToolRegistry()
     register_shell_tools(registry, _policy(), AutomationSettings())

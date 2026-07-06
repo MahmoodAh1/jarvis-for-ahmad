@@ -43,9 +43,7 @@ def register_shell_tools(
             blocked = policy.command_blocked(command)
             if blocked is not None:
                 return f"Refused: command matches the blocked pattern {blocked!r}."
-            code, output = await run_blocking(
-                _run, argv, command, settings.shell_timeout_s
-            )
+            code, output = await run_blocking(_run, argv, command, settings.shell_timeout_s)
             body = truncate(output, settings.max_output_chars)
             return f"exit {code}\n{body}"
 

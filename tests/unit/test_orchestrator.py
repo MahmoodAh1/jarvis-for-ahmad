@@ -38,9 +38,7 @@ def _text_turn(text: str) -> list[StreamChunk]:
     ]
 
 
-def _tool_turn(
-    name: str, arguments: dict[str, object], call_id: str
-) -> list[StreamChunk]:
+def _tool_turn(name: str, arguments: dict[str, object], call_id: str) -> list[StreamChunk]:
     message = ChatMessage(
         role=Role.ASSISTANT,
         tool_calls=[ToolCall(id=call_id, name=name, arguments=dict(arguments))],
@@ -63,9 +61,7 @@ class ScriptedRouter:
         self._turns = turns
         self.requests: list[LLMRequest] = []
 
-    async def stream(
-        self, role: str, request: LLMRequest
-    ) -> AsyncIterator[StreamChunk]:
+    async def stream(self, role: str, request: LLMRequest) -> AsyncIterator[StreamChunk]:
         self.requests.append(request)
         for chunk in self._turns[len(self.requests) - 1]:
             yield chunk
@@ -149,9 +145,7 @@ async def test_tool_round_trip(settings: AppSettings, bus: EventBus) -> None:
     assert getattr(completed, "is_error", None) is False
 
 
-async def test_tool_error_fed_back_to_model(
-    settings: AppSettings, bus: EventBus
-) -> None:
+async def test_tool_error_fed_back_to_model(settings: AppSettings, bus: EventBus) -> None:
     router = ScriptedRouter(
         [
             _tool_turn("testing.missing", {}, "c1"),
@@ -165,9 +159,7 @@ async def test_tool_error_fed_back_to_model(
     assert "Unknown tool" in (tool_message.content or "")
 
 
-async def test_runaway_tool_loop_forces_final_answer(
-    settings: AppSettings, bus: EventBus
-) -> None:
+async def test_runaway_tool_loop_forces_final_answer(settings: AppSettings, bus: EventBus) -> None:
     settings.brain.max_tool_iterations = 2
     router = ScriptedRouter(
         [
@@ -185,9 +177,7 @@ async def test_runaway_tool_loop_forces_final_answer(
     assert router.requests[2].tools == []  # final call is tools-disabled
 
 
-async def test_memory_hooks_retrieve_and_post_turn(
-    settings: AppSettings, bus: EventBus
-) -> None:
+async def test_memory_hooks_retrieve_and_post_turn(settings: AppSettings, bus: EventBus) -> None:
     from assistant.models.memory import MemoryRecord, MemoryType
 
     class FakeMemory:
@@ -197,11 +187,7 @@ async def test_memory_hooks_retrieve_and_post_turn(
 
         async def retrieve(self, query: str, top_k: int | None = None):
             self.queries.append(query)
-            return [
-                MemoryRecord(
-                    type=MemoryType.SEMANTIC, content="user prefers uv", importance=7
-                )
-            ]
+            return [MemoryRecord(type=MemoryType.SEMANTIC, content="user prefers uv", importance=7)]
 
         def schedule_post_turn(self, user_text, assistant_text, turn_messages):
             self.post_turns.append((user_text, assistant_text))
@@ -209,7 +195,11 @@ async def test_memory_hooks_retrieve_and_post_turn(
     memory = FakeMemory()
     router = ScriptedRouter([_text_turn("Using uv, as you prefer.")])
     orchestrator = Orchestrator(
-        settings, router, _registry(), bus, memory=memory  # type: ignore[arg-type]
+        settings,
+        router,
+        _registry(),
+        bus,
+        memory=memory,  # type: ignore[arg-type]
     )
     reply = await orchestrator.run_turn("set up the project")
 
@@ -219,9 +209,7 @@ async def test_memory_hooks_retrieve_and_post_turn(
     assert memory.post_turns == [("set up the project", reply)]
 
 
-async def test_history_carries_across_turns(
-    settings: AppSettings, bus: EventBus
-) -> None:
+async def test_history_carries_across_turns(settings: AppSettings, bus: EventBus) -> None:
     router = ScriptedRouter([_text_turn("First."), _text_turn("Second.")])
     orchestrator = Orchestrator(settings, router, _registry(), bus)  # type: ignore[arg-type]
     await orchestrator.run_turn("one")

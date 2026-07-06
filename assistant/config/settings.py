@@ -66,9 +66,7 @@ class RoleSettings(_Section):
     def _fallbacks_are_provider_slash_model(self) -> Self:
         for ref in self.fallbacks:
             if "/" not in ref:
-                raise ValueError(
-                    f"fallback {ref!r} must be written as 'provider/model'"
-                )
+                raise ValueError(f"fallback {ref!r} must be written as 'provider/model'")
         return self
 
 
@@ -96,9 +94,7 @@ class LLMSettings(_Section):
             for ref in role.fallbacks:
                 fallback_provider = ref.split("/", 1)[0]
                 if fallback_provider not in self.providers:
-                    raise ValueError(
-                        f"role {role_name!r} fallback {ref!r} uses unknown provider"
-                    )
+                    raise ValueError(f"role {role_name!r} fallback {ref!r} uses unknown provider")
         return self
 
 
@@ -205,21 +201,15 @@ class AgentSettings(_Section):
 class VisionSettings(_Section):
     enabled: bool = True
     ocr_languages: list[str] = Field(default_factory=lambda: ["en"])
-    max_llm_image_px: int = Field(
-        default=1600, ge=256
-    )  # longest side sent to the vision LLM
+    max_llm_image_px: int = Field(default=1600, ge=256)  # longest side sent to the vision LLM
 
 
 class PluginsSettings(_Section):
     enabled: bool = True
     auto_grant: bool = True  # grant each plugin the scopes its manifest requests
     disabled: list[str] = Field(default_factory=list)
-    grants: dict[str, list[str]] = Field(
-        default_factory=dict
-    )  # used when auto_grant=false
-    settings: dict[str, dict[str, object]] = Field(
-        default_factory=dict
-    )  # per-plugin config
+    grants: dict[str, list[str]] = Field(default_factory=dict)  # used when auto_grant=false
+    settings: dict[str, dict[str, object]] = Field(default_factory=dict)  # per-plugin config
 
 
 class WebSettings(_Section):
@@ -278,9 +268,7 @@ class AppSettings(BaseSettings):
         return (env_settings, init_settings)
 
     def sqlite_path(self) -> Path:
-        return self.paths.data_dir / self.database.sqlite_file.format(
-            profile=self.app.profile
-        )
+        return self.paths.data_dir / self.database.sqlite_file.format(profile=self.app.profile)
 
     def chroma_path(self) -> Path:
         d = self.database.chroma_dir

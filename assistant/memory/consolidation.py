@@ -69,9 +69,7 @@ class Consolidator:
             ChatMessage(role=Role.USER, content="\n".join(f"- {c}" for c in contents)),
         ]
         try:
-            return await generate_structured(
-                self._router, "fast", messages, ConsolidatedMemory
-            )
+            return await generate_structured(self._router, "fast", messages, ConsolidatedMemory)
         except LLMError as exc:
             logger.warning("Consolidation summarize failed: {}", exc)
             return None

@@ -31,9 +31,7 @@ class ClientHub:
             return
         self._subs = [
             self._bus.subscribe("voice.state.changed", self._fwd_voice, name="ws-hub"),
-            self._bus.subscribe(
-                "tool.execution.completed", self._fwd_tool, name="ws-hub"
-            ),
+            self._bus.subscribe("tool.execution.completed", self._fwd_tool, name="ws-hub"),
             self._bus.subscribe("agent.plan.created", self._fwd_plan, name="ws-hub"),
             self._bus.subscribe("agent.task.started", self._fwd_agent, name="ws-hub"),
             self._bus.subscribe("system.error", self._fwd_error, name="ws-hub"),
@@ -86,9 +84,7 @@ class ClientHub:
     # -- bus -> client forwarding --------------------------------------------
 
     async def _fwd_voice(self, event: Event) -> None:
-        await self.broadcast(
-            {"type": "voice.state", "state": getattr(event, "new_state", "idle")}
-        )
+        await self.broadcast({"type": "voice.state", "state": getattr(event, "new_state", "idle")})
 
     async def _fwd_tool(self, event: Event) -> None:
         await self.broadcast(
@@ -101,19 +97,13 @@ class ClientHub:
         )
 
     async def _fwd_plan(self, event: Event) -> None:
-        await self.broadcast(
-            {"type": "agent.plan", "steps": getattr(event, "step_count", 0)}
-        )
+        await self.broadcast({"type": "agent.plan", "steps": getattr(event, "step_count", 0)})
 
     async def _fwd_agent(self, event: Event) -> None:
-        await self.broadcast(
-            {"type": "agent.activity", "agent": getattr(event, "agent", "?")}
-        )
+        await self.broadcast({"type": "agent.activity", "agent": getattr(event, "agent", "?")})
 
     async def _fwd_error(self, event: Event) -> None:
-        await self.broadcast(
-            {"type": "error", "message": getattr(event, "error_message", "error")}
-        )
+        await self.broadcast({"type": "error", "message": getattr(event, "error_message", "error")})
 
     def close(self) -> None:
         for sub in self._subs:

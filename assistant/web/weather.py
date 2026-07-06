@@ -54,9 +54,7 @@ async def get_weather(location: str) -> str:
     if not results:
         return f"Could not find a place called {location!r}."
     place = results[0]
-    label = ", ".join(
-        str(place[k]) for k in ("name", "admin1", "country") if place.get(k)
-    )
+    label = ", ".join(str(place[k]) for k in ("name", "admin1", "country") if place.get(k))
     forecast = await get_json(
         _FORECAST,
         {

@@ -69,9 +69,7 @@ class Kernel:
                 logger.error("Component {!r} failed to start: {}", component.name, exc)
                 await self._stop_components()
                 await self.bus.stop()
-                raise KernelError(
-                    f"component {component.name!r} failed to start"
-                ) from exc
+                raise KernelError(f"component {component.name!r} failed to start") from exc
             self._started.append(component)
         await self.bus.publish(ReadyEvent(source="kernel"))
         logger.success("Kernel ready ({} components)", len(self._started))
@@ -101,9 +99,7 @@ class Kernel:
         logger.info("Shutting down ({})", reason)
         watchdog: asyncio.Task[None] | None = None
         if self._hard_exit_after_s is not None:
-            watchdog = spawn(
-                self._watchdog(self._hard_exit_after_s), name="kernel-watchdog"
-            )
+            watchdog = spawn(self._watchdog(self._hard_exit_after_s), name="kernel-watchdog")
         await self._stop_components()
         await self.bus.stop()
         if watchdog is not None:

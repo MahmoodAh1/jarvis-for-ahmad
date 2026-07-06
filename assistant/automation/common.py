@@ -20,9 +20,7 @@ MEDIUM = PermissionTier.MEDIUM
 HIGH = PermissionTier.HIGH
 
 
-async def run_blocking[**P, R](
-    func: Callable[P, R], *args: P.args, **kwargs: P.kwargs
-) -> R:
+async def run_blocking[**P, R](func: Callable[P, R], *args: P.args, **kwargs: P.kwargs) -> R:
     return await asyncio.to_thread(func, *args, **kwargs)
 
 

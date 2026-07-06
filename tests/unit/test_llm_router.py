@@ -34,19 +34,13 @@ from assistant.models.messages import ChatMessage, Role, TokenUsage
 def _settings() -> LLMSettings:
     return LLMSettings(
         roles=RolesSettings(
-            chat=RoleSettings(
-                provider="primary", model="model-a", fallbacks=["backup/model-b"]
-            ),
+            chat=RoleSettings(provider="primary", model="model-a", fallbacks=["backup/model-b"]),
             fast=RoleSettings(provider="primary", model="model-a"),
             vision=RoleSettings(provider="primary", model="model-a"),
         ),
         providers={
-            "primary": ProviderSettings(
-                kind="openai_compat", base_url="http://localhost:1"
-            ),
-            "backup": ProviderSettings(
-                kind="openai_compat", base_url="http://localhost:2"
-            ),
+            "primary": ProviderSettings(kind="openai_compat", base_url="http://localhost:1"),
+            "backup": ProviderSettings(kind="openai_compat", base_url="http://localhost:2"),
         },
     )
 
@@ -79,9 +73,7 @@ class FakeProvider(LLMProvider):
             raise self._error
         return self._response(model)
 
-    async def stream(
-        self, request: LLMRequest, *, model: str
-    ) -> AsyncIterator[StreamChunk]:
+    async def stream(self, request: LLMRequest, *, model: str) -> AsyncIterator[StreamChunk]:
         self.calls += 1
         if self._error is not None and not self._fail_mid_stream:
             raise self._error
@@ -93,9 +85,7 @@ class FakeProvider(LLMProvider):
 
 
 class FakeRegistry:
-    def __init__(
-        self, providers: dict[str, LLMProvider], missing: set[str] | None = None
-    ):
+    def __init__(self, providers: dict[str, LLMProvider], missing: set[str] | None = None):
         self._providers = providers
         self._missing = missing or set()
 
@@ -146,9 +136,7 @@ async def test_missing_api_key_falls_back(usage: UsageTracker) -> None:
 async def test_all_failed_reports_every_candidate(usage: UsageTracker) -> None:
     registry = FakeRegistry({}, missing={"primary", "backup"})
     router = ModelRouter(_settings(), registry, usage)  # type: ignore[arg-type]
-    with pytest.raises(
-        AllProvidersFailedError, match=r"primary/model-a.*backup/model-b"
-    ):
+    with pytest.raises(AllProvidersFailedError, match=r"primary/model-a.*backup/model-b"):
         await router.complete("chat", _request())
 
 
@@ -184,9 +172,7 @@ async def test_stream_does_not_fall_back_mid_stream(usage: UsageTracker) -> None
 
 
 async def test_fast_role_has_no_fallbacks(usage: UsageTracker) -> None:
-    registry = FakeRegistry(
-        {"primary": FakeProvider("primary", error=ProviderError("x"))}
-    )
+    registry = FakeRegistry({"primary": FakeProvider("primary", error=ProviderError("x"))})
     router = ModelRouter(_settings(), registry, usage)  # type: ignore[arg-type]
     with pytest.raises(AllProvidersFailedError):
         await router.complete("fast", _request())

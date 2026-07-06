@@ -32,9 +32,7 @@ class ConfirmationService:
     def register_prompt(self, prompt: ConfirmationPrompt) -> None:
         self._prompt = prompt
 
-    async def confirm(
-        self, description: str, correlation_id: UUID | None = None
-    ) -> bool:
+    async def confirm(self, description: str, correlation_id: UUID | None = None) -> bool:
         await self._bus.publish(
             ConfirmationRequiredEvent(
                 source="security",
@@ -50,13 +48,9 @@ class ConfirmationService:
             )
         else:
             try:
-                approved = await asyncio.wait_for(
-                    self._prompt(description), self._timeout_s
-                )
+                approved = await asyncio.wait_for(self._prompt(description), self._timeout_s)
             except TimeoutError:
-                logger.warning(
-                    "Confirmation timed out after {}s — denied", self._timeout_s
-                )
+                logger.warning("Confirmation timed out after {}s — denied", self._timeout_s)
             except Exception:
                 logger.exception("Confirmation prompt failed — denying")
         await self._bus.publish(

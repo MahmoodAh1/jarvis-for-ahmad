@@ -35,9 +35,7 @@ def test_event_defaults() -> None:
 
 def test_high_tier_tool_must_confirm() -> None:
     with pytest.raises(ValidationError):
-        ToolSpec(
-            name="files.delete", description="Delete a file", tier=PermissionTier.HIGH
-        )
+        ToolSpec(name="files.delete", description="Delete a file", tier=PermissionTier.HIGH)
     spec = ToolSpec(
         name="files.delete",
         description="Delete a file",
@@ -65,9 +63,7 @@ def test_tool_message_needs_call_id() -> None:
 
 
 def test_assistant_message_may_be_tool_calls_only() -> None:
-    msg = ChatMessage(
-        role=Role.ASSISTANT, tool_calls=[ToolCall(id="1", name="files.move")]
-    )
+    msg = ChatMessage(role=Role.ASSISTANT, tool_calls=[ToolCall(id="1", name="files.move")])
     assert msg.content is None
 
 

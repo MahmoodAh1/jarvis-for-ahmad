@@ -8,9 +8,7 @@ from assistant.models.tools import ToolSpec
 from assistant.tools.registry import ToolRegistry
 
 
-def register_clipboard_tools(
-    registry: ToolRegistry, settings: AutomationSettings
-) -> None:
+def register_clipboard_tools(registry: ToolRegistry, settings: AutomationSettings) -> None:
     import pyperclip
 
     async def get_clipboard() -> str:

@@ -67,9 +67,7 @@ def _eval(node: ast.AST) -> Any:
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
         func = _FUNCS.get(node.func.id)
         if func is None or node.keywords:
-            raise CalculatorError(
-                f"unsupported function {getattr(node.func, 'id', '?')!r}"
-            )
+            raise CalculatorError(f"unsupported function {getattr(node.func, 'id', '?')!r}")
         return func(*[_eval(arg) for arg in node.args])
     raise CalculatorError("expression contains an unsupported operation")
 

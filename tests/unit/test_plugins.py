@@ -31,9 +31,7 @@ def test_load_bundled_manifest() -> None:
 
 
 def test_invalid_manifest_raises(tmp_path: Path) -> None:
-    (tmp_path / "plugin.yaml").write_text(
-        "name: Bad Name!\nversion: x\n", encoding="utf-8"
-    )
+    (tmp_path / "plugin.yaml").write_text("name: Bad Name!\nversion: x\n", encoding="utf-8")
     with pytest.raises(PluginError):
         load_manifest(tmp_path / "plugin.yaml")
 
@@ -118,9 +116,7 @@ async def test_manager_loads_bundled_plugins(bus: EventBus) -> None:
 
 async def test_manager_respects_disabled_list(bus: EventBus) -> None:
     registry = ToolRegistry()
-    manager = PluginManager(
-        PluginsSettings(disabled=["calculator"]), bus, registry, REPO_PLUGINS
-    )
+    manager = PluginManager(PluginsSettings(disabled=["calculator"]), bus, registry, REPO_PLUGINS)
     await manager.start()
     try:
         assert "calculator.evaluate" not in registry
@@ -133,9 +129,7 @@ async def test_manager_respects_disabled_list(bus: EventBus) -> None:
 async def test_manager_denies_ungranted_permission(bus: EventBus) -> None:
     registry = ToolRegistry()
     # auto_grant off and no grant for system_info -> it needs system.read -> fails
-    manager = PluginManager(
-        PluginsSettings(auto_grant=False), bus, registry, REPO_PLUGINS
-    )
+    manager = PluginManager(PluginsSettings(auto_grant=False), bus, registry, REPO_PLUGINS)
     await manager.start()
     try:
         info = next(p for p in manager.statuses() if p.name == "system_info")

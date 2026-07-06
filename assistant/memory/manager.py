@@ -89,17 +89,13 @@ class MemoryManager:
 
     # -- read path ------------------------------------------------------------
 
-    async def retrieve(
-        self, query: str, top_k: int | None = None
-    ) -> list[MemoryRecord]:
+    async def retrieve(self, query: str, top_k: int | None = None) -> list[MemoryRecord]:
         top_k = top_k or self._settings.retrieval_top_k
         if await self._vector.count() == 0:
             return []
         [query_vector] = await self._embedder.embed([query])
         hits = await self._vector.query(query_vector, top_k * 4)
-        records = {
-            str(r.id): r for r in await self._memories.get_many([h.id for h in hits])
-        }
+        records = {str(r.id): r for r in await self._memories.get_many([h.id for h in hits])}
         now = datetime.now(UTC)
         scored = [
             (
@@ -125,9 +121,7 @@ class MemoryManager:
 
     # -- write path -----------------------------------------------------------
 
-    async def remember(
-        self, candidate: CandidateMemory
-    ) -> tuple[MemoryRecord | None, bool]:
+    async def remember(self, candidate: CandidateMemory) -> tuple[MemoryRecord | None, bool]:
         """Store a candidate; returns (record, merged). Near-duplicates merge."""
         [vector] = await self._embedder.embed([candidate.content])
         near = await self._vector.query(vector, 1, where={"type": candidate.type.value})
@@ -148,9 +142,7 @@ class MemoryManager:
             entities=candidate.entities,
         )
         await self._memories.add(record)
-        await self._vector.add(
-            str(record.id), vector, record.content, {"type": record.type.value}
-        )
+        await self._vector.add(str(record.id), vector, record.content, {"type": record.type.value})
         logger.info(
             "Memory stored [{} {}]: {}",
             record.type.value,

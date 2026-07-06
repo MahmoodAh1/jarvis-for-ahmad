@@ -79,9 +79,7 @@ class VoicePipeline:
         self._loop_task: asyncio.Task[None] | None = None
 
     async def start(self) -> None:
-        self._loop_task = asyncio.create_task(
-            self._capture_loop(), name="voice-capture"
-        )
+        self._loop_task = asyncio.create_task(self._capture_loop(), name="voice-capture")
         logger.info("Voice pipeline listening for the wake word")
 
     async def stop(self) -> None:
@@ -164,9 +162,7 @@ class VoicePipeline:
                 await self._machine.transition(VoiceState.IDLE)
                 return
             logger.info("Heard: {!r}", transcript)
-            await self._bus.publish(
-                TranscriptFinalEvent(source="voice", text=transcript)
-            )
+            await self._bus.publish(TranscriptFinalEvent(source="voice", text=transcript))
             await self._speak_response(transcript)
         except asyncio.CancelledError:
             raise

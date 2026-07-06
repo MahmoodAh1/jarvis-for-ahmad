@@ -41,8 +41,7 @@ async def test_extracts_candidates() -> None:
 
 async def test_caps_candidates_per_exchange() -> None:
     many = ", ".join(
-        f'{{"content": "fact {i}", "type": "semantic", "importance": 5}}'
-        for i in range(6)
+        f'{{"content": "fact {i}", "type": "semantic", "importance": 5}}' for i in range(6)
     )
     router = FakeRouter([f'{{"memories": [{many}]}}'])
     extractor = MemoryExtractor(router, max_per_exchange=3)  # type: ignore[arg-type]

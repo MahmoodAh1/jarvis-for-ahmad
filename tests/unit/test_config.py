@@ -19,17 +19,13 @@ def test_repo_defaults_are_valid() -> None:
 
 
 def test_local_config_overrides_defaults(config_dir: Path) -> None:
-    (config_dir / "config.yaml").write_text(
-        "logging:\n  level: WARNING\n", encoding="utf-8"
-    )
+    (config_dir / "config.yaml").write_text("logging:\n  level: WARNING\n", encoding="utf-8")
     settings = load_settings(config_dir=config_dir)
     assert settings.logging.level == "WARNING"
 
 
 def test_profile_overrides_local_config(config_dir: Path) -> None:
-    (config_dir / "config.yaml").write_text(
-        "logging:\n  level: WARNING\n", encoding="utf-8"
-    )
+    (config_dir / "config.yaml").write_text("logging:\n  level: WARNING\n", encoding="utf-8")
     (config_dir / "profiles" / "work.yaml").write_text(
         "logging:\n  level: ERROR\n", encoding="utf-8"
     )
@@ -56,17 +52,13 @@ def test_unknown_profile_lists_available(config_dir: Path) -> None:
 
 
 def test_invalid_value_is_readable(config_dir: Path) -> None:
-    (config_dir / "config.yaml").write_text(
-        "logging:\n  level: VERBOSE\n", encoding="utf-8"
-    )
+    (config_dir / "config.yaml").write_text("logging:\n  level: VERBOSE\n", encoding="utf-8")
     with pytest.raises(ConfigError, match=r"logging\.level"):
         load_settings(config_dir=config_dir)
 
 
 def test_unknown_key_rejected(config_dir: Path) -> None:
-    (config_dir / "config.yaml").write_text(
-        "loging:\n  level: INFO\n", encoding="utf-8"
-    )
+    (config_dir / "config.yaml").write_text("loging:\n  level: INFO\n", encoding="utf-8")
     with pytest.raises(ConfigError, match="loging"):
         load_settings(config_dir=config_dir)
 

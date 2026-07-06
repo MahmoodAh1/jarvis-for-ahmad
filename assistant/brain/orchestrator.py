@@ -127,19 +127,13 @@ class Orchestrator:
             for call in final.message.tool_calls:
                 result = await self._executor.run(call, turn_id)
                 turn_messages.append(
-                    ChatMessage(
-                        role=Role.TOOL, content=result.content, tool_call_id=call.id
-                    )
+                    ChatMessage(role=Role.TOOL, content=result.content, tool_call_id=call.id)
                 )
 
-        self.conversation.extend(
-            [ChatMessage(role=Role.USER, content=user_text), *turn_messages]
-        )
+        self.conversation.extend([ChatMessage(role=Role.USER, content=user_text), *turn_messages])
         full_text = "".join(text_parts)
         if self._memory is not None:
             self._memory.schedule_post_turn(user_text, full_text, turn_messages)
         await self._bus.publish(
-            ResponseCompletedEvent(
-                source="brain", correlation_id=turn_id, text=full_text
-            )
+            ResponseCompletedEvent(source="brain", correlation_id=turn_id, text=full_text)
         )

@@ -36,9 +36,7 @@ def build_voice_pipeline(
 
     api_key = vault.get(voice.tts.api_key_env)
     if not api_key:
-        logger.warning(
-            "Voice needs {} (Cartesia) — running in text mode", voice.tts.api_key_env
-        )
+        logger.warning("Voice needs {} (Cartesia) — running in text mode", voice.tts.api_key_env)
         return None
     if not voice.tts.voice_id:
         logger.warning("voice.tts.voice_id is not set — running in text mode")

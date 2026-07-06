@@ -34,9 +34,7 @@ def estimate_cost(model: str, usage: TokenUsage) -> float:
             logger.debug("No pricing for model {!r}; recording cost as $0", model)
         return 0.0
     input_price, output_price = pricing
-    return (
-        usage.input_tokens * input_price + usage.output_tokens * output_price
-    ) / 1_000_000
+    return (usage.input_tokens * input_price + usage.output_tokens * output_price) / 1_000_000
 
 
 @dataclass(frozen=True)

@@ -191,9 +191,7 @@ def _build_assembly(settings: AppSettings) -> Assembly:
     security = SecurityService(settings.security, confirmations, audit)
     register_automation_tools(tools, security.policy, settings.automation)
     register_web_tools(tools, settings.web)
-    register_vision_tools(
-        tools, router, settings.vision, settings.paths.data_dir / "screenshots"
-    )
+    register_vision_tools(tools, router, settings.vision, settings.paths.data_dir / "screenshots")
 
     memory: MemoryManager | None = None
     if settings.memory.enabled:
@@ -205,9 +203,7 @@ def _build_assembly(settings: AppSettings) -> Assembly:
                 settings.memory.embedding_model,
                 cache_dir=settings.paths.data_dir / "models",
             ),
-            MemoryExtractor(
-                router, max_per_exchange=settings.memory.max_new_memories_per_turn
-            ),
+            MemoryExtractor(router, max_per_exchange=settings.memory.max_new_memories_per_turn),
             Consolidator(router),
         )
     orchestrator = Orchestrator(
@@ -224,20 +220,16 @@ def _build_assembly(settings: AppSettings) -> Assembly:
             timeout_s=settings.brain.tool_timeout_s,
             security=security,
         )
-        MultiAgentSystem(
-            router, tools, kernel.bus, settings.agents, agent_executor
-        ).register_tool(tools)
+        MultiAgentSystem(router, tools, kernel.bus, settings.agents, agent_executor).register_tool(
+            tools
+        )
 
     # Registered first so it stops last: providers must outlive their users
     # (shutdown-time memory extraction still needs the fast model), and the
     # database must outlive everything that audits or persists.
-    kernel.add_component(
-        CallbackComponent("llm-providers", on_stop=provider_registry.close_all)
-    )
+    kernel.add_component(CallbackComponent("llm-providers", on_stop=provider_registry.close_all))
     kernel.add_component(CallbackComponent("web-client", on_stop=_close_web_client))
-    kernel.add_component(
-        CallbackComponent("database", on_start=db.init, on_stop=db.dispose)
-    )
+    kernel.add_component(CallbackComponent("database", on_start=db.init, on_stop=db.dispose))
     if memory is not None:
         kernel.add_component(memory)
 
@@ -245,9 +237,7 @@ def _build_assembly(settings: AppSettings) -> Assembly:
 
     kernel.add_component(ProductivityService(db, kernel.bus, tools, show_toast_async))
 
-    plugin_manager = PluginManager(
-        settings.plugins, kernel.bus, tools, settings.paths.plugins_dir
-    )
+    plugin_manager = PluginManager(settings.plugins, kernel.bus, tools, settings.paths.plugins_dir)
     kernel.add_component(plugin_manager)
 
     voice = build_voice_pipeline(settings, kernel.bus, orchestrator, vault)
@@ -376,9 +366,7 @@ def _doctor(settings: AppSettings) -> int:
     from rich.table import Table
 
     checks: list[Check] = [
-        Check(
-            "Python >= 3.13", sys.version_info >= (3, 13), True, sys.version.split()[0]
-        ),
+        Check("Python >= 3.13", sys.version_info >= (3, 13), True, sys.version.split()[0]),
         Check("Windows OS", sys.platform == "win32", False, sys.platform),
     ]
     for name, path in (
@@ -405,8 +393,7 @@ def _doctor(settings: AppSettings) -> int:
                 "TTS voice configured",
                 bool(voice_id),
                 False,
-                voice_id
-                or "voice.tts.voice_id is empty — pick one at play.cartesia.ai",
+                voice_id or "voice.tts.voice_id is empty — pick one at play.cartesia.ai",
             )
         )
 

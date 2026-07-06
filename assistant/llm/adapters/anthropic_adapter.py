@@ -56,11 +56,7 @@ def to_anthropic_messages(messages: list[ChatMessage]) -> list[dict[str, Any]]:
                 "content": message.content or "",
             }
             # Consecutive tool results must share one user turn.
-            if (
-                out
-                and out[-1]["role"] == "user"
-                and isinstance(out[-1]["content"], list)
-            ):
+            if out and out[-1]["role"] == "user" and isinstance(out[-1]["content"], list):
                 out[-1]["content"].append(block)
             else:
                 out.append({"role": "user", "content": [block]})
@@ -79,9 +75,7 @@ def to_anthropic_messages(messages: list[ChatMessage]) -> list[dict[str, Any]]:
             )
             out.append({"role": "assistant", "content": content})
         elif message.images:
-            blocks: list[dict[str, Any]] = [
-                {"type": "text", "text": message.content or ""}
-            ]
+            blocks: list[dict[str, Any]] = [{"type": "text", "text": message.content or ""}]
             blocks.extend(
                 {
                     "type": "image",
@@ -104,8 +98,7 @@ def to_anthropic_tools(tools: list[ToolSpec]) -> list[dict[str, Any]]:
         {
             "name": wire_tool_name(tool.name),
             "description": tool.description,
-            "input_schema": tool.parameters_schema
-            or {"type": "object", "properties": {}},
+            "input_schema": tool.parameters_schema or {"type": "object", "properties": {}},
         }
         for tool in tools
     ]
@@ -113,23 +106,17 @@ def to_anthropic_tools(tools: list[ToolSpec]) -> list[dict[str, Any]]:
 
 class AnthropicProvider(LLMProvider):
     def __init__(self, name: str, *, api_key: str, timeout_s: float):
-        super().__init__(
-            name, ProviderCapabilities(tools=True, vision=True, json_mode=False)
-        )
+        super().__init__(name, ProviderCapabilities(tools=True, vision=True, json_mode=False))
         self._client = AsyncAnthropic(api_key=api_key, timeout=timeout_s, max_retries=0)
 
     async def complete(self, request: LLMRequest, *, model: str) -> LLMResponse:
         try:
-            response = await self._client.messages.create(
-                **self._request_kwargs(request, model)
-            )
+            response = await self._client.messages.create(**self._request_kwargs(request, model))
         except (anthropic.AnthropicError, httpx.HTTPError, TimeoutError) as exc:
             raise ProviderError(f"{self.name}: {exc}") from exc
         return self._to_response(response, model)
 
-    async def stream(
-        self, request: LLMRequest, *, model: str
-    ) -> AsyncIterator[StreamChunk]:
+    async def stream(self, request: LLMRequest, *, model: str) -> AsyncIterator[StreamChunk]:
         try:
             async with self._client.messages.stream(
                 **self._request_kwargs(request, model)
@@ -197,7 +184,5 @@ class AnthropicProvider(LLMProvider):
             usage=usage,
             model=model,
             provider=self.name,
-            finish_reason=_FINISH_MAP.get(
-                response.stop_reason or "", FinishReason.OTHER
-            ),
+            finish_reason=_FINISH_MAP.get(response.stop_reason or "", FinishReason.OTHER),
         )

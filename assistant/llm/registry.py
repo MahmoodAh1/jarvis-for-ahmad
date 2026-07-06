@@ -19,9 +19,7 @@ from assistant.security.vault import SecretVault
 
 
 class ProviderRegistry:
-    def __init__(
-        self, settings: LLMSettings, secrets: SecretVault | None = None
-    ) -> None:
+    def __init__(self, settings: LLMSettings, secrets: SecretVault | None = None) -> None:
         self._settings = settings
         self._secrets = secrets or SecretVault()
         self._providers: dict[str, LLMProvider] = {}

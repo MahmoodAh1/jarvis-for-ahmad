@@ -89,9 +89,7 @@ class LLMProvider(ABC):
     async def complete(self, request: LLMRequest, *, model: str) -> LLMResponse: ...
 
     @abstractmethod
-    def stream(
-        self, request: LLMRequest, *, model: str
-    ) -> AsyncIterator[StreamChunk]: ...
+    def stream(self, request: LLMRequest, *, model: str) -> AsyncIterator[StreamChunk]: ...
 
     async def close(self) -> None:  # noqa: B027  (optional hook, default no-op)
         """Release underlying HTTP resources."""

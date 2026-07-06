@@ -31,18 +31,14 @@ def register_power_tools(registry: ToolRegistry, settings: AutomationSettings) -
         return "Sleeping."
 
     registry.register(
-        ToolSpec(
-            name="power.sleep", description="Put the computer to sleep.", tier=MEDIUM
-        ),
+        ToolSpec(name="power.sleep", description="Put the computer to sleep.", tier=MEDIUM),
         sleep,
     )
 
     delay = settings.power_action_delay_s
 
     async def shutdown() -> str:
-        await run_blocking(
-            subprocess.run, ["shutdown", "/s", "/t", str(delay)], check=False
-        )
+        await run_blocking(subprocess.run, ["shutdown", "/s", "/t", str(delay)], check=False)
         return f"Shutdown scheduled in {delay}s. Use power.cancel to abort."
 
     registry.register(
@@ -56,9 +52,7 @@ def register_power_tools(registry: ToolRegistry, settings: AutomationSettings) -
     )
 
     async def restart() -> str:
-        await run_blocking(
-            subprocess.run, ["shutdown", "/r", "/t", str(delay)], check=False
-        )
+        await run_blocking(subprocess.run, ["shutdown", "/r", "/t", str(delay)], check=False)
         return f"Restart scheduled in {delay}s. Use power.cancel to abort."
 
     registry.register(

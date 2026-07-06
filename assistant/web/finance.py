@@ -27,9 +27,7 @@ def format_quote(symbol: str, result: dict[str, Any]) -> str:
 
 async def get_stock(symbol: str) -> str:
     try:
-        data = await get_json(
-            _YAHOO + symbol.upper(), {"interval": "1d", "range": "5d"}
-        )
+        data = await get_json(_YAHOO + symbol.upper(), {"interval": "1d", "range": "5d"})
     except Exception:
         return f"Could not fetch a quote for {symbol!r}."
     results = (data.get("chart", {}).get("result")) or []

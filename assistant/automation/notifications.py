@@ -29,9 +29,7 @@ def _escape(text: str) -> str:
 
 def show_toast(title: str, body: str = "") -> str:
     """Show a Windows toast synchronously. Reusable by any subsystem."""
-    script = _TOAST_SCRIPT.replace("{title}", _escape(title)).replace(
-        "{body}", _escape(body)
-    )
+    script = _TOAST_SCRIPT.replace("{title}", _escape(title)).replace("{body}", _escape(body))
     completed = subprocess.run(
         ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
         capture_output=True,

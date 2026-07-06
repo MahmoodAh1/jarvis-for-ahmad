@@ -24,9 +24,7 @@ class FakeRouter:
     async def complete(self, role: str, request: LLMRequest) -> LLMResponse:
         self.requests.append(request)
         return LLMResponse(
-            message=ChatMessage(
-                role=Role.ASSISTANT, content=self._replies[len(self.requests) - 1]
-            ),
+            message=ChatMessage(role=Role.ASSISTANT, content=self._replies[len(self.requests) - 1]),
             usage=TokenUsage(),
             model="fake-model",
             provider="fake",
@@ -60,9 +58,7 @@ async def test_valid_first_attempt() -> None:
 
 
 async def test_invalid_then_corrected() -> None:
-    router = FakeRouter(
-        ['{"city": "Paris"}', '{"city": "Paris", "population": 2100000}']
-    )
+    router = FakeRouter(['{"city": "Paris"}', '{"city": "Paris", "population": 2100000}'])
     result = await generate_structured(router, "fast", _messages(), Answer)  # type: ignore[arg-type]
     assert result.population == 2100000
     assert len(router.requests) == 2

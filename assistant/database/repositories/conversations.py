@@ -29,9 +29,7 @@ class ConversationRepository:
             )
         return conversation_id
 
-    async def add_messages(
-        self, conversation_id: str, messages: list[ChatMessage]
-    ) -> None:
+    async def add_messages(self, conversation_id: str, messages: list[ChatMessage]) -> None:
         if not messages:
             return
         now = to_db(datetime.now(UTC))

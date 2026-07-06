@@ -15,9 +15,7 @@ from assistant.models.memory import MemoryRecord
 from assistant.models.messages import ChatMessage, Role
 
 _TEMPLATE_PATH = Path(__file__).parent / "prompts" / "system.md"
-_CHARS_PER_TOKEN = (
-    4  # rough budget approximation; real tokenization isn't worth it here
-)
+_CHARS_PER_TOKEN = 4  # rough budget approximation; real tokenization isn't worth it here
 
 
 class ContextBuilder:

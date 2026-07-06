@@ -66,9 +66,7 @@ def _format_validation_error(exc: ValidationError) -> str:
     return "\n".join(lines)
 
 
-def load_settings(
-    config_dir: Path | None = None, profile: str | None = None
-) -> AppSettings:
+def load_settings(config_dir: Path | None = None, profile: str | None = None) -> AppSettings:
     """Load, layer, validate, and path-resolve application settings."""
     resolved_dir = (config_dir or DEFAULT_CONFIG_DIR).resolve()
     project_root = resolved_dir.parent
@@ -92,9 +90,7 @@ def load_settings(
         merged = _deep_merge(merged, _read_yaml(profile_path))
     elif explicit:
         known = ", ".join(available_profiles(resolved_dir)) or "none"
-        raise ConfigError(
-            f"Profile {resolved_profile!r} not found (available: {known})"
-        )
+        raise ConfigError(f"Profile {resolved_profile!r} not found (available: {known})")
     merged = _deep_merge(merged, {"app": {"profile": resolved_profile}})
 
     try:

@@ -61,9 +61,7 @@ class ApiServer:
             plugins=plugins,
             uploads_dir=settings.paths.data_dir / "uploads",
         )
-        config = uvicorn.Config(
-            app, host=host, port=port, log_level="warning", access_log=False
-        )
+        config = uvicorn.Config(app, host=host, port=port, log_level="warning", access_log=False)
         self._server = uvicorn.Server(config)
         self._task: asyncio.Task[None] | None = None
 

@@ -14,9 +14,7 @@ from assistant.voice.audio import SAMPLE_RATE
 class CartesiaTTS:
     def __init__(self, settings: TTSSettings, api_key: str) -> None:
         if not settings.voice_id:
-            raise JarvisError(
-                "voice.tts.voice_id is not set — pick a voice at play.cartesia.ai"
-            )
+            raise JarvisError("voice.tts.voice_id is not set — pick a voice at play.cartesia.ai")
         from cartesia import AsyncCartesia
 
         self._client = AsyncCartesia(api_key=api_key)

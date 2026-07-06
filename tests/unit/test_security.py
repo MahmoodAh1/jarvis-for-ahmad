@@ -85,9 +85,7 @@ def test_protected_paths_cover_subtrees_case_insensitively() -> None:
     policy = _policy()
     assert policy.path_protected(Path("C:/Windows/System32/kernel32.dll")) is not None
     assert policy.path_protected(Path("c:/windows")) is not None
-    assert (
-        policy.path_protected(Path("C:/Windows-backup/x.txt")) is None
-    )  # sibling, not child
+    assert policy.path_protected(Path("C:/Windows-backup/x.txt")) is None  # sibling, not child
     assert policy.path_protected(Path("D:/projs/jarvis/README.md")) is None
 
 
@@ -171,17 +169,13 @@ async def test_safe_and_low_pass_without_prompt(db: Database, bus: EventBus) -> 
 async def test_medium_prompts_and_respects_answer(db: Database, bus: EventBus) -> None:
     approve = PromptRecorder(answer=True)
     service = _service(db, bus, approve)
-    assert (
-        await service.authorize_tool(_spec(PermissionTier.MEDIUM), _call(), uuid4())
-    ).allowed
+    assert (await service.authorize_tool(_spec(PermissionTier.MEDIUM), _call(), uuid4())).allowed
     assert len(approve.asked) == 1
     assert "testing.act" in approve.asked[0]
 
     deny = PromptRecorder(answer=False)
     service = _service(db, bus, deny)
-    verdict = await service.authorize_tool(
-        _spec(PermissionTier.MEDIUM), _call(), uuid4()
-    )
+    verdict = await service.authorize_tool(_spec(PermissionTier.MEDIUM), _call(), uuid4())
     assert not verdict.allowed
     assert "declined" in verdict.reason
 
@@ -189,16 +183,12 @@ async def test_medium_prompts_and_respects_answer(db: Database, bus: EventBus) -
 async def test_medium_skips_prompt_when_disabled(db: Database, bus: EventBus) -> None:
     prompt = PromptRecorder()
     service = _service(db, bus, prompt, confirm_medium=False)
-    verdict = await service.authorize_tool(
-        _spec(PermissionTier.MEDIUM), _call(), uuid4()
-    )
+    verdict = await service.authorize_tool(_spec(PermissionTier.MEDIUM), _call(), uuid4())
     assert verdict.allowed
     assert prompt.asked == []
 
 
-async def test_high_always_prompts_even_with_medium_disabled(
-    db: Database, bus: EventBus
-) -> None:
+async def test_high_always_prompts_even_with_medium_disabled(db: Database, bus: EventBus) -> None:
     prompt = PromptRecorder(answer=True)
     service = _service(db, bus, prompt, confirm_medium=False)
     verdict = await service.authorize_tool(_spec(PermissionTier.HIGH), _call(), uuid4())
@@ -279,17 +269,13 @@ async def test_executor_blocks_denied_tool(db: Database, bus: EventBus) -> None:
     )
     service = _service(db, bus, PromptRecorder(answer=False))
     executor = ToolExecutor(registry, bus, timeout_s=5, security=service)
-    result = await executor.run(
-        ToolCall(id="c1", name="testing.danger", arguments={}), uuid4()
-    )
+    result = await executor.run(ToolCall(id="c1", name="testing.danger", arguments={}), uuid4())
     assert result.is_error
     assert "Not executed" in result.content
     assert executed == []  # the handler never ran
 
 
-async def test_executor_runs_approved_tool_and_audits(
-    db: Database, bus: EventBus
-) -> None:
+async def test_executor_runs_approved_tool_and_audits(db: Database, bus: EventBus) -> None:
     registry = ToolRegistry()
 
     async def dangerous() -> str:
@@ -306,9 +292,7 @@ async def test_executor_runs_approved_tool_and_audits(
     )
     service = _service(db, bus, PromptRecorder(answer=True))
     executor = ToolExecutor(registry, bus, timeout_s=5, security=service)
-    result = await executor.run(
-        ToolCall(id="c1", name="testing.danger", arguments={}), uuid4()
-    )
+    result = await executor.run(ToolCall(id="c1", name="testing.danger", arguments={}), uuid4())
     assert result.is_error is False
     assert result.content == "done"
     entries = await AuditLog(db).recent()

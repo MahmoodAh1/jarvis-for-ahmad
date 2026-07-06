@@ -47,9 +47,7 @@ class AudioSink(Protocol):
 class MicrophoneSource:
     """Live microphone input. Raises at start() if no input device exists."""
 
-    def __init__(
-        self, sample_rate: int = SAMPLE_RATE, frame_samples: int = FRAME_SAMPLES
-    ):
+    def __init__(self, sample_rate: int = SAMPLE_RATE, frame_samples: int = FRAME_SAMPLES):
         # Constructed at composition time — before the event loop is running —
         # so the queue and loop are bound lazily in frames().
         self._sample_rate = sample_rate
@@ -58,9 +56,7 @@ class MicrophoneSource:
         self._loop: asyncio.AbstractEventLoop | None = None
         self._stream: Any = None
 
-    def _callback(
-        self, indata: np.ndarray, _frames: int, _time: Any, status: Any
-    ) -> None:
+    def _callback(self, indata: np.ndarray, _frames: int, _time: Any, status: Any) -> None:
         if status:
             logger.debug("Audio input status: {}", status)
         # Copy: PortAudio reuses the buffer after the callback returns.

@@ -27,9 +27,7 @@ class Container:
         self._ensure_unregistered(interface)
         self._instances[interface] = instance
 
-    def register_factory(
-        self, interface: type[T], factory: Callable[[Container], T]
-    ) -> None:
+    def register_factory(self, interface: type[T], factory: Callable[[Container], T]) -> None:
         """Register a factory; called once on first resolve (lazy singleton)."""
         self._ensure_unregistered(interface)
         self._factories[interface] = factory
@@ -41,9 +39,7 @@ class Container:
         factory = self._factories.get(interface)
         if factory is None:
             known = ", ".join(sorted(t.__name__ for t in self.registered)) or "nothing"
-            raise ContainerError(
-                f"{interface.__name__} is not registered (registered: {known})"
-            )
+            raise ContainerError(f"{interface.__name__} is not registered (registered: {known})")
         if interface in self._resolving:
             chain = " -> ".join(t.__name__ for t in [*self._resolving, interface])
             raise ContainerError(f"circular dependency: {chain}")

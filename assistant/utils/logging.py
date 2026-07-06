@@ -23,9 +23,7 @@ _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(sk-[A-Za-z0-9_\-]{8,})\b"),  # OpenAI/Anthropic-style keys
     re.compile(r"\b(gsk_[A-Za-z0-9]{8,})\b"),  # Groq keys
     re.compile(r"\b(AIza[A-Za-z0-9_\-]{10,})\b"),  # Google keys
-    re.compile(
-        r"(?i)\b((?:api[_-]?key|token|secret|password|authorization)\s*[=:]\s*)([^\s'\"]+)"
-    ),
+    re.compile(r"(?i)\b((?:api[_-]?key|token|secret|password|authorization)\s*[=:]\s*)([^\s'\"]+)"),
 )
 
 _CONSOLE_FORMAT = (
@@ -61,9 +59,7 @@ class InterceptHandler(logging.Handler):
         while frame and frame.f_code.co_filename == logging.__file__:
             frame = frame.f_back  # type: ignore[assignment]
             depth += 1
-        logger.opt(depth=depth, exception=record.exc_info).log(
-            level, record.getMessage()
-        )
+        logger.opt(depth=depth, exception=record.exc_info).log(level, record.getMessage())
 
 
 def setup_logging(
