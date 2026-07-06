@@ -303,19 +303,42 @@ def _run_terminal_surface(assembly: Assembly) -> int:
 
 
 def _run_gui_surface(assembly: Assembly) -> int:
+    """Serve the backend for the desktop UI over HTTP + WebSocket."""
     try:
-        from assistant.ui.app import run_gui
+        from assistant.server.component import ApiServer, find_free_port
     except ImportError as exc:
-        logger.error("GUI unavailable ({}); falling back to terminal", exc)
+        logger.error("API server unavailable ({}); falling back to terminal", exc)
         return _run_terminal_surface(assembly)
-    return run_gui(
-        assembly.kernel,
+
+    kernel = assembly.kernel
+    host = "127.0.0.1"
+    port = find_free_port(host, 8765)
+    server = ApiServer(
+        assembly.kernel.settings,
+        kernel.bus,
         assembly.orchestrator,
         assembly.usage,
+        assembly.tools,
         memory=assembly.memory,
         plugins=assembly.plugin_manager,
         confirmations=assembly.confirmations,
+        host=host,
+        port=port,
     )
+    kernel.add_component(server)
+
+    print(f"\n  Jarvis backend running at {server.url}")
+    print("  Launch the desktop UI:  cd desktop && npm run tauri dev")
+    print("  (or open the web UI:    cd desktop && npm run dev)\n")
+
+    try:
+        asyncio.run(kernel.run())
+    except KeyboardInterrupt:
+        logger.info("Interrupted — goodbye.")
+    except KernelError as exc:
+        logger.error("Kernel failed: {}", exc)
+        return 1
+    return 0
 
 
 def _writable(path: Path) -> tuple[bool, str]:

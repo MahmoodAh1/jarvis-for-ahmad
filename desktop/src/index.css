@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  background: transparent;
+  color: #f8fafc;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* App background: layered radial glows over deep ink (Liquid Glass). */
+.app-bg {
+  background:
+    radial-gradient(60rem 60rem at 15% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
+    radial-gradient(50rem 50rem at 110% 20%, rgba(202, 138, 4, 0.1), transparent 55%),
+    radial-gradient(40rem 40rem at 50% 120%, rgba(49, 46, 129, 0.35), transparent 60%),
+    #0f0f23;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-strong {
+  background: rgba(20, 20, 46, 0.72);
+  backdrop-filter: blur(40px) saturate(150%);
+  -webkit-backdrop-filter: blur(40px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Slim, unobtrusive scrollbars. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Markdown/code readability inside chat bubbles. */
+.prose-chat p {
+  margin: 0.4rem 0;
+  line-height: 1.65;
+}
+.prose-chat pre {
+  margin: 0.6rem 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.prose-chat code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85em;
+}
+.prose-chat a {
+  color: #a5b4fc;
+  text-decoration: underline;
+}
+.prose-chat ul,
+.prose-chat ol {
+  margin: 0.4rem 0 0.4rem 1.2rem;
+}
+.prose-chat h1,
+.prose-chat h2,
+.prose-chat h3 {
+  font-weight: 600;
+  margin: 0.6rem 0 0.3rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

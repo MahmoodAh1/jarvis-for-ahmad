@@ -22,9 +22,24 @@ uv run jarvis --doctor
 
 ## Running
 
+Jarvis is split into a **Python backend** (the assistant) and a **Tauri + React desktop UI**.
+
 ```powershell
-uv run jarvis            # GUI (floating bubble + chat window)
-uv run jarvis --no-ui    # terminal chat instead
+# 1. Start the backend (HTTP + WebSocket on 127.0.0.1:8765):
+uv run jarvis
+
+# 2. In another terminal, launch the desktop UI:
+cd desktop
+npm install        # first time only
+npm run tauri dev  # native window (needs Rust — see desktop/README.md)
+# or, without Rust, run the UI in a browser:
+npm run dev        # then open http://localhost:1420
+```
+
+Other modes:
+
+```powershell
+uv run jarvis --no-ui    # headless terminal chat (no desktop UI)
 uv run jarvis --doctor   # environment readiness check
 ```
 
