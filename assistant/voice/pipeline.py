@@ -108,16 +108,27 @@ class VoicePipeline:
     async def _dispatch(self, frame) -> None:
         state = self._machine.state
         if state is VoiceState.IDLE:
-            if self._wake.process(frame):
+            if await self._detect_wake(frame):
                 await self._on_wake()
         elif state is VoiceState.LISTENING:
             await self._on_listening_frame(frame)
-        else:  # THINKING or SPEAKING — watch for barge-in
-            if self._wake.process(frame):
-                await self._barge_in()
+        elif state is VoiceState.SPEAKING and await self._detect_wake(frame):
+            # Only while the assistant is actually speaking can the user barge
+            # in by saying the wake word. During THINKING the response is being
+            # produced — interrupting it there would just cancel the reply, so
+            # frames are consumed and ignored.
+            await self._barge_in()
+
+    async def _detect_wake(self, frame) -> bool:
+        # Wake/VAD inference is CPU-bound; run it off the event loop so audio
+        # capture keeps draining (otherwise the mic queue overflows).
+        return await asyncio.to_thread(self._wake.process, frame)
 
     async def _on_wake(self) -> None:
         await self._bus.publish(WakeDetectedEvent(source="voice"))
+        # Clear the detector's rolling buffer so the just-heard wake word
+        # doesn't immediately re-trigger during the following turn.
+        self._wake.reset()
         self._reset_capture()
         await self._machine.transition(VoiceState.LISTENING)
 
@@ -129,7 +140,7 @@ class VoicePipeline:
 
     async def _on_listening_frame(self, frame) -> None:
         self._utterance += frame.tobytes()
-        if self._vad.is_speech(frame):
+        if await asyncio.to_thread(self._vad.is_speech, frame):
             self._had_speech = True
             self._silence_ms = 0.0
         else:
@@ -191,5 +202,6 @@ class VoicePipeline:
         if self._handle_task is not None:
             self._handle_task.cancel()
             self._handle_task = None
+        self._wake.reset()
         await self._machine.transition(VoiceState.LISTENING)
         self._reset_capture()
