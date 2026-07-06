@@ -67,5 +67,5 @@ uv run mypy assistant  # type check
 | 10 | Web (search/weather/wiki/finance) + productivity (todos/notes/reminders/timers) | done |
 | 11 | Vision: screenshots, OCR, UI-tree, PDF, LLM screen analysis | done |
 | 12 | Multi-agent system: planner, coordinator, specialists | done |
-| 13 | GUI: PySide6 bubble, chat, panels (dark glass) | done |
-| 14 | Packaging | — |
+| 13 | Desktop UI: Tauri + React/TS over FastAPI/WebSocket | done |
+| 14 | Packaging & hardening: installer, docs, integration | done |

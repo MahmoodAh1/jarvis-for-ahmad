@@ -34,7 +34,17 @@ if (-not (Test-Path ".env")) {
     Write-Host "Created .env from env.example." -ForegroundColor Green
 }
 
-# 4. Next steps ------------------------------------------------------------
+# 4. Desktop UI dependencies (optional) ------------------------------------
+if ((Have "npm") -and (Test-Path "desktop\package.json")) {
+    Write-Host "Installing desktop UI dependencies..." -ForegroundColor Yellow
+    Push-Location desktop
+    npm install
+    Pop-Location
+} else {
+    Write-Host "Node.js not found — skipping the desktop UI (backend still works)." -ForegroundColor Yellow
+}
+
+# 5. Next steps ------------------------------------------------------------
 Write-Host ""
 Write-Host "== Almost done ==" -ForegroundColor Cyan
 Write-Host "1. Put your keys in .env (or use the vault):"
@@ -44,6 +54,10 @@ Write-Host "     GEMINI_API_KEY    (free - vision)             https://aistudio.
 Write-Host "   Or store any key securely:  uv run jarvis --set-secret GROQ_API_KEY"
 Write-Host "2. Pick a voice id at https://play.cartesia.ai and set voice.tts.voice_id in config\config.yaml"
 Write-Host "3. Verify:   uv run jarvis --doctor"
-Write-Host "4. Run:      uv run jarvis        (add --no-ui for terminal mode)"
+Write-Host "4. Run the backend:   uv run jarvis"
+Write-Host "5. Run the desktop UI (new terminal):"
+Write-Host "     cd desktop; npm run dev        (browser UI at http://localhost:1420)"
+Write-Host "     cd desktop; npm run tauri dev  (native window - needs Rust; see desktop\README.md)"
+Write-Host "   Headless terminal mode instead:  uv run jarvis --no-ui"
 Write-Host ""
 Write-Host "Done." -ForegroundColor Green
